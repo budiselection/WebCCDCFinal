@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\News;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
+
+class NewsController extends Controller
+{
+    // Menampilkan semua berita
+    public function index()
+    {
+        $news = News::latest()->paginate(10); // ← paginate() bukan get()
+    return view('Admin.News.index', compact('news'));
+    }
+
+    // Menampilkan form tambah
+    public function create()
+    {
+        return view('Admin.News.create');
+    }
+
+    // Simpan data baru
+    public function store(Request $request)
+    {
+        $request->validate([
+        'title'        => 'required|string|max:255',
+        'category'     => 'required|string|max:100',
+        'content'      => 'required|string',
+        'image'        => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        'is_published' => 'nullable|boolean',
+    ]);
+
+    $imagePath = null;
+    if ($request->hasFile('image')) {
+        $imagePath = $request->file('image')->store('news', 'public');
+    }
+
+    $adminId = Auth::guard('admin')->user()->admin_id;
+
+   News::create([
+    'title'        => $request->input('title'),
+    'category'     => $request->input('category'),
+    'content'      => $request->input('content'),
+    'image_path'   => $imagePath,
+    'is_published' => $request->boolean('is_published'),
+    'created_by'   => auth('admin')->id(), // ambil admin login
+]);
+
+    return redirect()->route('admin.news.index')->with('success', 'Berita berhasil ditambahkan.');
+    }
+
+    // Menampilkan form edit
+    public function edit(News $news)
+    {
+        return view('Admin.News.edit', compact('news'));
+    }
+
+    // Update berita
+    public function update(Request $request, News $news)
+    {
+        $request->validate([
+            'title' => 'required',
+            'category' => 'required',
+            'content' => 'required',
+        ]);
+
+        $news->update([
+            'title' => $request->title,
+            'category' => $request->category,
+            'content' => $request->input('content'),
+            'is_published' => $request->has('is_published') ? 1 : 0,
+        ]);
+
+        return redirect()->route('admin.news.index')->with('success', 'Berita berhasil diperbarui');
+    }
+
+    // Hapus berita
+    public function destroy(News $news)
+    {
+        $news->delete();
+        return redirect()->route('admin.news.index')->with('success', 'Berita berhasil dihapus');
+    }
+}
