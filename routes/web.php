@@ -64,8 +64,8 @@ Route::prefix('')->name('user.')->group(function () {
         });
         return response()->json($tokens);   
     });
-    Route::get('/assessment/fill/{token}', [AssessmentFillController::class, 'show'])->name('assessment.fill');
-    Route::post('/assessment/fill/{token}', [AssessmentFillController::class, 'store']);
+    Route::get('/assessment/fill/{token}', [AssessmentFillController::class, 'show'])->name('user.assessment.fill');
+    Route::post('/assessment/fill/{token}', [AssessmentFillController::class, 'store'])->name('user.assessment.fill');
     Route::post('/assessment/{assessment}/retry-request', [AssessmentController::class, 'storeRetryRequest'])->name('user.assessment.retry-request');   
    
     
