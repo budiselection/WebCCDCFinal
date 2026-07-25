@@ -1,338 +1,301 @@
 @extends('layouts.app-sidebar')
 
-@section('title', 'Edit Berita - ' . config('app.name'))
+@section('title', 'Edit Berita - ' . $news->title)
 
 @section('content')
-<div class="max-w-6xl mx-auto">
-    <!-- Page Header -->
-    <div class="mb-8">
-        <div class="flex items-center justify-between mb-4">
-            <div>
-                <h1 class="text-3xl font-bold text-gray-800">Edit Berita</h1>
-                <p class="text-gray-600 mt-2">Perbarui informasi berita yang telah dipublikasikan</p>
-            </div>
-            <div class="flex items-center space-x-3">
-                <span class="px-3 py-1 rounded-full text-sm font-medium {{ $news->is_published ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' }}">
-                    {{ $news->is_published ? '✓ Published' : 'Draft' }}
-                </span>
-                <span class="text-gray-500 text-sm">{{ $news->created_at->format('d M Y, H:i') }}</span>
-            </div>
+<div class="max-w-4xl mx-auto">
+    <!-- Breadcrumb -->
+    <div class="mb-4 flex items-center text-sm text-gray-600">
+        <a href="{{ route('admin.home') }}" class="hover:text-teal-600 flex items-center">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                            </svg>
+                        Dashboard
+                    </a>
+        <svg class="w-4 h-4 mx-2" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+        </svg>
+        <a href="{{ route('admin.news.index') }}" class="hover:text-teal-600">Berita</a>
+        <svg class="w-4 h-4 mx-2" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+        </svg>
+        <span class="text-gray-800 font-medium">Edit: {{ Str::limit($news->title, 30) }}</span>
+    </div>
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                <svg class="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+                Edit Berita
+            </h1>
+            <p class="text-sm text-gray-500 mt-1">Perbarui informasi berita yang sudah ada</p>
         </div>
         
-        <!-- Breadcrumb -->
-        <div class="flex items-center text-sm text-gray-500 space-x-2">
-            <a href="{{ route('admin.home') }}" class="hover:text-teal-600 transition-colors">Dashboard</a>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-            </svg>
-            <a href="{{ route('admin.news.index') }}" class="hover:text-teal-600 transition-colors">Berita</a>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-            </svg>
-            <span class="text-gray-700 font-medium">Edit</span>
+        <div class="flex items-center gap-3">
+            <!-- Status Badge -->
+            @php
+                $statusClass = $news->is_published ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700';
+                $statusIcon = $news->is_published ? '✅' : '📝';
+                $statusText = $news->is_published ? 'Published' : 'Draft';
+            @endphp
+            <span class="px-3 py-1.5 {{ $statusClass }} rounded-lg text-sm font-medium flex items-center gap-1">
+                <span>{{ $statusIcon }}</span>
+                {{ $statusText }}
+            </span>
+            
+            <!-- Tanggal -->
+            <span class="text-sm text-gray-500 flex items-center gap-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                Dibuat: {{ $news->created_at->format('d M Y') }}
+            </span>
         </div>
     </div>
 
+    <!-- Error Messages -->
+    @if ($errors->any())
+        <div class="mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg">
+            <div class="flex items-start">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-red-800">Terdapat kesalahan dalam pengisian form:</h3>
+                    <ul class="mt-2 text-sm text-red-700 list-disc list-inside">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    <!-- Success Message -->
+    @if(session('success'))
+        <div class="mb-6 bg-green-50 border-l-4 border-green-500 p-4 rounded-r-lg">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm text-green-700">{{ session('success') }}</p>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <!-- Edit Form -->
-    <form action="{{ route('admin.news.update', $news->id) }}" method="POST" class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
-        @csrf @method('PUT')
-        
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <!-- Left Column - Main Content -->
-            <div class="lg:col-span-2 space-y-6">
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <form action="{{ route('admin.news.update', $news->news_id) }}" method="POST" enctype="multipart/form-data">
+    @csrf
+    @method('PUT')
+
+            <!-- Header Form -->
+            <div class="px-6 py-4 bg-gradient-to-r from-teal-50 to-teal-100/50 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
+                    </svg>
+                    Edit Informasi Berita
+                </h3>
+            </div>
+
+            <div class="p-6 space-y-6">
                 <!-- Judul -->
                 <div>
-                    <label for="title" class="block text-sm font-semibold text-gray-700 mb-2">
-                        Judul Berita
-                        <span class="text-red-500 ml-1">*</span>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        Judul Berita <span class="text-red-500">*</span>
                     </label>
-                    <div class="relative">
-                        <input type="text" 
-                               id="title" 
-                               name="title" 
-                               value="{{ old('title', $news->title) }}"
-                               required
-                               class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200 placeholder-gray-400"
-                               placeholder="Masukkan judul berita yang menarik">
-                        @error('title')
-                            <div class="mt-2 text-sm text-red-600 flex items-center">
-                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                                {{ $message }}
-                            </div>
-                        @enderror
-                    </div>
+                    <input type="text" 
+                           name="title" 
+                           value="{{ old('title', $news->title) }}"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 @error('title') border-red-500 @enderror"
+                           placeholder="Masukkan judul berita"
+                           required>
+                    @error('title')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Kategori -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        Kategori <span class="text-red-500">*</span>
+                    </label>
+                    <select name="category" 
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 @error('category') border-red-500 @enderror"
+                            required>
+                        <option value="">-- Pilih Kategori --</option>
+                        <option value="berita" {{ old('category', $news->category) == 'berita' ? 'selected' : '' }}>📰 Berita</option>
+                        <option value="career_tips" {{ old('category', $news->category) == 'career_tips' ? 'selected' : '' }}>💼 Career Tips</option>
+                        <option value="artikel" {{ old('category', $news->category) == 'artikel' ? 'selected' : '' }}>📝 Artikel</option>
+                    </select>
+                    @error('category')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <!-- Konten -->
                 <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <label for="content" class="block text-sm font-semibold text-gray-700">
-                            Konten Berita
-                            <span class="text-red-500 ml-1">*</span>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-sm font-medium text-gray-700">
+                            Konten Berita <span class="text-red-500">*</span>
                         </label>
                         <span class="text-xs text-gray-500" id="charCount">{{ strlen(old('content', $news->content)) }} karakter</span>
                     </div>
-                    <div class="border border-gray-300 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-teal-500 focus-within:border-teal-500 transition-all duration-200">
-                        <textarea 
-                            id="content" 
-                            name="content" 
-                            rows="12"
-                            required
-                            oninput="document.getElementById('charCount').textContent = this.value.length + ' karakter'"
-                            class="w-full px-4 py-3 resize-none focus:outline-none placeholder-gray-400"
-                            placeholder="Tulis konten berita di sini...">{{ old('content', $news->content) }}</textarea>
-                        @error('content')
-                            <div class="px-4 pb-3 text-sm text-red-600 flex items-center">
-                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                                {{ $message }}
-                            </div>
-                        @enderror
-                    </div>
+                    <textarea name="content" 
+                              id="content"
+                              rows="10" 
+                              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 @error('content') border-red-500 @enderror"
+                              placeholder="Tulis konten berita di sini..."
+                              required>{{ old('content', $news->content) }}</textarea>
+                    @error('content')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                    <p class="text-xs text-gray-500 mt-1">💡 Anda bisa menggunakan HTML untuk formatting teks.</p>
                 </div>
 
-                <!-- Featured Image Preview -->
-                @if($news->featured_image)
+                <!-- Gambar Saat Ini -->
+                @if($news->image_path)
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">
-                        Gambar Utama Saat Ini
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Gambar Saat Ini
                     </label>
-                    <div class="border border-gray-300 rounded-xl p-4">
-                        <div class="flex items-start space-x-4">
-                            <div class="w-32 h-32 rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center">
-                                <img src="{{ asset('storage/' . $news->featured_image) }}" 
-                                     alt="Featured Image" 
-                                     class="w-full h-full object-cover">
-                            </div>
-                            <div class="flex-1">
-                                <p class="text-sm text-gray-600 mb-2">Gambar yang sedang digunakan:</p>
-                                <p class="text-xs text-gray-500 truncate">{{ $news->featured_image }}</p>
-                                <div class="mt-3">
-                                    <label for="remove_image" class="inline-flex items-center">
-                                        <input type="checkbox" id="remove_image" name="remove_image" class="rounded border-gray-300 text-red-600 focus:ring-red-500">
-                                        <span class="ml-2 text-sm text-gray-700">Hapus gambar ini</span>
-                                    </label>
-                                </div>
-                            </div>
+                    <div class="flex items-start gap-4 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                        <img src="{{ asset('storage/' . $news->image_path) }}" 
+                             alt="Current image" 
+                             class="w-20 h-20 object-cover rounded-lg border-2 border-gray-200">
+                        <div class="flex-1">
+                            <p class="text-sm text-gray-600 mb-2">Gambar yang sedang digunakan</p>
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" name="remove_image" value="1" class="rounded border-gray-300 text-red-600 focus:ring-red-500">
+                                <span class="ml-2 text-sm text-gray-700">Hapus gambar ini</span>
+                            </label>
                         </div>
                     </div>
                 </div>
                 @endif
-            </div>
 
-            <!-- Right Column - Sidebar Settings -->
-            <div class="space-y-6">
-                <!-- Kategori -->
+                <!-- Upload Gambar Baru -->
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">
-                        Kategori
-                        <span class="text-red-500 ml-1">*</span>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        Ganti Gambar (Opsional)
                     </label>
-                    <div class="space-y-2">
-                        @php
-                            $categories = [
-                                'news' => ['label' => 'News', 'color' => 'bg-blue-100 text-blue-800', 'icon' => '📰'],
-                                'career_tips' => ['label' => 'Career Tips', 'color' => 'bg-green-100 text-green-800', 'icon' => '💼'],
-                                'artikel' => ['label' => 'Artikel', 'color' => 'bg-purple-100 text-purple-800', 'icon' => '📝']
-                            ];
-                        @endphp
-                        
-                        @foreach($categories as $value => $cat)
-                        <label class="flex items-center p-3 border border-gray-300 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors {{ old('category', $news->category) == $value ? 'border-teal-500 bg-teal-50' : '' }}">
-                            <input type="radio" 
-                                   name="category" 
-                                   value="{{ $value }}"
-                                   {{ old('category', $news->category) == $value ? 'checked' : '' }}
-                                   class="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300">
-                            <div class="ml-3 flex items-center">
-                                <span class="text-lg mr-2">{{ $cat['icon'] }}</span>
-                                <span class="text-gray-700">{{ $cat['label'] }}</span>
+                    <div class="mt-1 flex items-center space-x-4">
+                        <div class="flex-shrink-0">
+                            <div id="preview-container" class="hidden">
+                                <img id="preview-image" src="#" alt="Preview" class="h-20 w-20 rounded-lg object-cover border-2 border-gray-200">
                             </div>
-                            <span class="ml-auto px-2 py-1 text-xs rounded-full {{ $cat['color'] }}">{{ $cat['label'] }}</span>
-                        </label>
-                        @endforeach
-                    </div>
-                    @error('category')
-                        <div class="mt-2 text-sm text-red-600 flex items-center">
-                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                            </svg>
-                            {{ $message }}
+                            <div id="placeholder-icon" class="h-20 w-20 bg-gray-100 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300 {{ $news->image_path ? 'hidden' : '' }}">
+                                <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
                         </div>
+                        <div class="flex-1">
+                            <div class="relative">
+                                <input type="file" 
+                                       name="image" 
+                                       id="image"
+                                       accept="image/jpeg,image/png,image/jpg,image/gif,image/webp"
+                                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                <button type="button" class="w-full bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg px-4 py-3 text-sm text-gray-600 hover:border-teal-500 hover:text-teal-600 transition-colors">
+                                    <svg class="w-5 h-5 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                                    </svg>
+                                    <span>Klik untuk pilih gambar baru</span>
+                                </button>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-2">Format: JPG, PNG, GIF, WEBP. Maksimal 2MB. Kosongkan jika tidak ingin mengubah.</p>
+                        </div>
+                    </div>
+                    @error('image')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <!-- Status Publikasi -->
-                <div class="border border-gray-300 rounded-xl p-5 bg-gray-50">
-                    <div class="flex items-start">
-                        <div class="flex-shrink-0">
-                            <div class="w-10 h-10 rounded-lg bg-teal-100 flex items-center justify-center">
-                                <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                </svg>
-                            </div>
-                        </div>
-                        <div class="ml-3 flex-1">
-                            <h3 class="text-sm font-semibold text-gray-800">Publikasi</h3>
-                            <p class="text-sm text-gray-600 mt-1">Atur status visibilitas berita ini</p>
-                            <div class="mt-4">
-                                <label class="inline-flex items-center cursor-pointer">
-                                    <input type="checkbox" 
-                                           name="is_published" 
-                                           {{ old('is_published', $news->is_published) ? 'checked' : '' }}
-                                           class="sr-only peer">
-                                    <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-teal-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-600"></div>
-                                    <span class="ml-3 text-sm font-medium text-gray-700">
-                                        {{ $news->is_published ? 'Berita dipublikasikan' : 'Simpan sebagai draft' }}
-                                    </span>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Featured Image Upload -->
-                <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">
-                        Gambar Utama Baru
+                <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                    <label class="flex items-center space-x-3 cursor-pointer">
+                        <input type="checkbox" 
+                               name="is_published" 
+                               value="1"
+                               class="w-4 h-4 text-teal-600 border-gray-300 rounded focus:ring-teal-500"
+                               {{ old('is_published', $news->is_published) ? 'checked' : '' }}>
+                        <span class="text-sm font-medium text-gray-700">Publikasikan berita ini</span>
                     </label>
-                    <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-teal-400 transition-colors cursor-pointer bg-gray-50" 
-                         onclick="document.getElementById('featured_image').click()">
-                        <svg class="w-12 h-12 mx-auto text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        </svg>
-                        <p class="mt-2 text-sm text-gray-600">Klik untuk upload gambar</p>
-                        <p class="text-xs text-gray-500 mt-1">PNG, JPG, GIF maks. 2MB</p>
-                        <input type="file" 
-                               id="featured_image" 
-                               name="featured_image" 
-                               accept="image/*"
-                               class="hidden"
-                               onchange="previewImage(event)">
-                    </div>
-                    <div id="imagePreview" class="mt-3 hidden">
-                        <img id="preview" class="w-full h-48 object-cover rounded-lg" alt="Preview">
-                        <button type="button" onclick="removePreview()" class="mt-2 text-sm text-red-600 hover:text-red-800">
-                            Hapus gambar
-                        </button>
-                    </div>
-                    @error('featured_image')
-                        <div class="mt-2 text-sm text-red-600 flex items-center">
-                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                            </svg>
-                            {{ $message }}
-                        </div>
-                    @enderror
+                    <p class="text-xs text-gray-500 mt-1 ml-7">
+                        Jika dicentang, berita akan tampil di halaman publik. Jika tidak, akan tetap sebagai draft.
+                    </p>
                 </div>
             </div>
-        </div>
 
-        <!-- Action Buttons -->
-        <div class="mt-8 pt-6 border-t border-gray-200 flex flex-col sm:flex-row justify-between space-y-4 sm:space-y-0">
-            <div class="space-x-3">
+            <!-- Footer dengan tombol -->
+            <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-end space-x-3">
                 <a href="{{ route('admin.news.index') }}" 
-                   class="px-5 py-2.5 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors inline-flex items-center">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-                    </svg>
-                    Kembali
-                </a>
-                <a href="{{ route('admin.news.show', $news->id) }}" 
-                   target="_blank"
-                   class="px-5 py-2.5 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors inline-flex items-center">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                    </svg>
-                    Preview
-                </a>
-            </div>
-            
-            <div class="space-x-3">
-                <button type="button" 
-                        onclick="if(confirm('Yakin ingin membatalkan perubahan?')) window.location.href='{{ route('admin.news.index') }}'"
-                        class="px-5 py-2.5 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors">
+                   class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors">
                     Batal
-                </button>
+                </a>
                 <button type="submit" 
-                        class="px-5 py-2.5 bg-gradient-to-r from-teal-600 to-teal-500 text-white rounded-xl hover:from-teal-700 hover:to-teal-600 transition-all duration-200 shadow-md hover:shadow-lg font-medium inline-flex items-center">
+                        class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-colors flex items-center">
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
                     </svg>
                     Update Berita
                 </button>
             </div>
-        </div>
-    </form>
-
-    <!-- Success/Error Messages -->
-    @if(session('success'))
-    <div class="mt-6 p-4 bg-green-50 border border-green-200 rounded-xl flex items-center">
-        <svg class="w-5 h-5 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-        </svg>
-        <span class="text-green-800">{{ session('success') }}</span>
+        </form>
     </div>
-    @endif
 
-    @if($errors->any())
-    <div class="mt-6 p-4 bg-red-50 border border-red-200 rounded-xl">
-        <div class="flex items-center mb-2">
-            <svg class="w-5 h-5 text-red-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+    {{-- <!-- Tombol Preview -->
+    <div class="mt-4 flex justify-end">
+        <a href="{{ route('news.show', $news->slug ?? $news->id) }}" 
+           target="_blank"
+           class="inline-flex items-center px-4 py-2 text-sm text-teal-600 hover:text-teal-700 gap-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
             </svg>
-            <span class="font-medium text-red-800">Perhatikan error berikut:</span>
-        </div>
-        <ul class="text-sm text-red-700 list-disc pl-5 space-y-1">
-            @foreach($errors->all() as $error)
-            <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-    @endif
+            Lihat Preview
+        </a>
+    </div> --}}
 </div>
-
-<script>
-function previewImage(event) {
-    const input = event.target;
-    const preview = document.getElementById('preview');
-    const previewContainer = document.getElementById('imagePreview');
-    
-    if (input.files && input.files[0]) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            preview.src = e.target.result;
-            previewContainer.classList.remove('hidden');
-        }
-        reader.readAsDataURL(input.files[0]);
-    }
-}
-
-function removePreview() {
-    const input = document.getElementById('featured_image');
-    const previewContainer = document.getElementById('imagePreview');
-    
-    input.value = '';
-    previewContainer.classList.add('hidden');
-}
-
-// Character counter for textarea
-document.getElementById('content').addEventListener('input', function() {
-    const charCount = document.getElementById('charCount');
-    charCount.textContent = this.value.length + ' karakter';
-    
-    if (this.value.length > 5000) {
-        charCount.classList.add('text-red-600');
-        charCount.classList.remove('text-gray-500');
-    } else {
-        charCount.classList.remove('text-red-600');
-        charCount.classList.add('text-gray-500');
-    }
-});
-</script>
-
 @endsection
+
+@push('scripts')
+<script>
+    // Preview image sebelum upload
+    document.getElementById('image')?.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById('preview-image');
+                preview.src = e.target.result;
+                document.getElementById('preview-container').classList.remove('hidden');
+                document.getElementById('placeholder-icon').classList.add('hidden');
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Character counter
+    const contentTextarea = document.getElementById('content');
+    const charCount = document.getElementById('charCount');
+    
+    if (contentTextarea && charCount) {
+        contentTextarea.addEventListener('input', function() {
+            charCount.textContent = this.value.length + ' karakter';
+        });
+    }
+</script>
+@endpush

@@ -20,7 +20,8 @@ class User extends Authenticatable
         'gender',           
         'alamat',           
         'jurusan',          
-        'graduation_year',  
+        'graduation_year',
+        'profile'  
     ];
 
     protected $hidden = ['password', 'remember_token'];

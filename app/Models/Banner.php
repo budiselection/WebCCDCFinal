@@ -15,6 +15,8 @@ class Banner extends Model
     // UBAH MENJADI PUBLIC CONSTANTS
     public const TYPE_BANNER = 'banner';
     public const TYPE_ABOUT_ME = 'about_me';
+    public const TYPE_VISI = 'visi';
+    public const TYPE_MISI = 'misi';
 
     protected $fillable = [ 
         'type', 
@@ -51,5 +53,14 @@ class Banner extends Model
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
+    }
+    public function scopeTypeVisi($query)
+    {
+        return $query->where('type', self::TYPE_VISI);
+    }
+
+    public function scopeTypeMisi($query)
+    {
+        return $query->where('type', self::TYPE_MISI);
     }
 }

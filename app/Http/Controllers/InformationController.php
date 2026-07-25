@@ -364,4 +364,250 @@ class InformationController extends Controller
     
         return view('Admin.Information.Partner.indexUser', compact('partners'));
     }
+     /**
+     * Menampilkan halaman Visi
+     */
+    public function indexVisi()
+    {
+        try {
+            $visi = Banner::typeVisi()
+                         ->active()
+                         ->with('admin')
+                         ->firstOrNew(['type' => Banner::TYPE_VISI]);
+
+            if (!$visi->exists) {
+                $visi->fill([
+                    'banner_id'   => 0,
+                    'title'       => 'Visi - CCDC',
+                    'teks'        => '<p>Menjadi pusat inovasi dan pengembangan teknologi terkemuka yang mampu menghasilkan sumber daya manusia unggul dan berdaya saing global.</p>',
+                    'image_path'  => null,
+                ]);
+            }
+
+            return view('Admin.Information.Visi.index', compact('visi'));
+
+        } catch (\Exception $e) {
+            Log::error('Error in indexVisi: ' . $e->getMessage());
+            return back()->with('error', 'Terjadi kesalahan saat memuat data Visi.');
+        }
+    }
+
+    /**
+     * Menampilkan form edit Visi
+     */
+    public function editVisi()
+    {
+        try {
+            $visi = Banner::typeVisi()->firstOrNew(['type' => Banner::TYPE_VISI]);
+            return view('Admin.Information.Visi.edit', compact('visi'));
+
+        } catch (\Exception $e) {
+            Log::error('Error in editVisi: ' . $e->getMessage());
+            return back()->with('error', 'Terjadi kesalahan saat memuat form edit.');
+        }
+    }
+
+    /**
+     * Update data Visi
+     */
+    public function updateVisi(Request $request)
+    {
+        try {
+            $request->validate([
+                'title'     => 'required|string|max:150',
+                'teks'      => 'required|string',
+                'image'     => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+                'is_active' => 'boolean',
+            ]);
+
+            if (!Auth::check()) {
+                return back()->with('error', 'Anda harus login untuk memperbarui data.');
+            }
+
+            $visi = Banner::typeVisi()->firstOrNew(['type' => Banner::TYPE_VISI]);
+
+            $data = $request->only(['title', 'teks']);
+            $data['is_active'] = $request->boolean('is_active', true);
+            $data['type'] = Banner::TYPE_VISI;
+            $data['created_by'] = Auth::id();
+
+            if ($request->hasFile('image')) {
+                if ($visi->image_path && Storage::disk('public')->exists($visi->image_path)) {
+                    Storage::disk('public')->delete($visi->image_path);
+                }
+                $data['image_path'] = $request->file('image')->store('visi-misi', 'public');
+            }
+
+            $visi->fill($data)->save();
+
+            return redirect()->route('admin.visi.index')
+                             ->with('success', 'Visi berhasil diperbarui!');
+
+        } catch (\Exception $e) {
+            Log::error('Error in updateVisi: ' . $e->getMessage());
+            return back()->with('error', 'Terjadi kesalahan saat memperbarui data.');
+        }
+    }
+
+    /**
+     * Toggle status aktif Visi
+     */
+    public function toggleStatusVisi()
+    {
+        try {
+            $visi = Banner::typeVisi()->first();
+            
+            if (!$visi) {
+                return back()->with('error', 'Data Visi tidak ditemukan.');
+            }
+
+            $visi->update([
+                'is_active' => !$visi->is_active
+            ]);
+
+            $status = $visi->is_active ? 'diaktifkan' : 'dinonaktifkan';
+            return back()->with('success', "Visi berhasil {$status}!");
+
+        } catch (\Exception $e) {
+            Log::error('Error in toggleStatusVisi: ' . $e->getMessage());
+            return back()->with('error', 'Terjadi kesalahan saat mengubah status Visi.');
+        }
+    }
+
+    /**
+     * ===========================================
+     * MISI
+     * ===========================================
+     */
+
+    /**
+     * Menampilkan halaman Misi
+     */
+    public function indexMisi()
+    {
+        try {
+            $misi = Banner::typeMisi()
+                         ->active()
+                         ->with('admin')
+                         ->firstOrNew(['type' => Banner::TYPE_MISI]);
+
+            if (!$misi->exists) {
+                $misi->fill([
+                    'banner_id'   => 0,
+                    'title'       => 'Misi - CCDC',
+                    'teks'        => '<ul><li>Mengembangkan sumber daya manusia yang kompeten di bidang teknologi</li><li>Menciptakan inovasi teknologi yang bermanfaat bagi masyarakat</li><li>Membangun kolaborasi dengan industri dan institusi pendidikan</li><li>Menyelenggarakan pelatihan dan workshop teknologi terkini</li></ul>',
+                    'image_path'  => null,
+                ]);
+            }
+
+            return view('Admin.Information.Misi.index', compact('misi'));
+
+        } catch (\Exception $e) {
+            Log::error('Error in indexMisi: ' . $e->getMessage());
+            return back()->with('error', 'Terjadi kesalahan saat memuat data Misi.');
+        }
+    }
+
+    /**
+     * Menampilkan form edit Misi
+     */
+    public function editMisi()
+    {
+        try {
+            $misi = Banner::typeMisi()->firstOrNew(['type' => Banner::TYPE_MISI]);
+            return view('Admin.Information.Misi.edit', compact('misi'));
+
+        } catch (\Exception $e) {
+            Log::error('Error in editMisi: ' . $e->getMessage());
+            return back()->with('error', 'Terjadi kesalahan saat memuat form edit.');
+        }
+    }
+
+    /**
+     * Update data Misi
+     */
+    public function updateMisi(Request $request)
+    {
+        try {
+            $request->validate([
+                'title'     => 'required|string|max:150',
+                'teks'      => 'required|string',
+                'image'     => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+                'is_active' => 'boolean',
+            ]);
+
+            if (!Auth::check()) {
+                return back()->with('error', 'Anda harus login untuk memperbarui data.');
+            }
+
+            $misi = Banner::typeMisi()->firstOrNew(['type' => Banner::TYPE_MISI]);
+
+            $data = $request->only(['title', 'teks']);
+            $data['is_active'] = $request->boolean('is_active', true);
+            $data['type'] = Banner::TYPE_MISI;
+            $data['created_by'] = Auth::id();
+
+            if ($request->hasFile('image')) {
+                if ($misi->image_path && Storage::disk('public')->exists($misi->image_path)) {
+                    Storage::disk('public')->delete($misi->image_path);
+                }
+                $data['image_path'] = $request->file('image')->store('visi-misi', 'public');
+            }
+
+            $misi->fill($data)->save();
+
+            return redirect()->route('admin.misi.index')
+                             ->with('success', 'Misi berhasil diperbarui!');
+
+        } catch (\Exception $e) {
+            Log::error('Error in updateMisi: ' . $e->getMessage());
+            return back()->with('error', 'Terjadi kesalahan saat memperbarui data.');
+        }
+    }
+
+    /**
+     * Toggle status aktif Misi
+     */
+    public function toggleStatusMisi()
+    {
+        try {
+            $misi = Banner::typeMisi()->first();
+            
+            if (!$misi) {
+                return back()->with('error', 'Data Misi tidak ditemukan.');
+            }
+
+            $misi->update([
+                'is_active' => !$misi->is_active
+            ]);
+
+            $status = $misi->is_active ? 'diaktifkan' : 'dinonaktifkan';
+            return back()->with('success', "Misi berhasil {$status}!");
+
+        } catch (\Exception $e) {
+            Log::error('Error in toggleStatusMisi: ' . $e->getMessage());
+            return back()->with('error', 'Terjadi kesalahan saat mengubah status Misi.');
+        }
+    }
+
+    /**
+    * Menampilkan halaman Visi & Misi untuk user
+    */
+    public function userVisiMisi()
+
+    {
+
+        try {
+            $visi = Banner::typeVisi()
+            ->active()
+            ->first();
+            $misi = Banner::typeMisi()
+            ->active()
+            ->first();
+            return view('Admin.Information.visiMisi', compact('visi', 'misi'));
+        } catch (\Exception $e) {
+            Log::error('Error in userVisiMisi: ' . $e->getMessage());
+            return back()->with('error', 'Terjadi kesalahan saat memuat data Visi & Misi.');
+        }
+    }
 }

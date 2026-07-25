@@ -1,49 +1,76 @@
 {{-- talents-card.blade.php --}}
 <div class="bg-white border rounded-2xl shadow-sm p-6 mb-10">
+    {{-- Debug: cek apakah relasi terload --}}
+
     {{-- Header Profil --}}
     <div class="flex items-start space-x-6 mb-6">
-        
-        <img src="{{ $user->profile_photo_url ?? asset('images/1.1.jpeg') }}" 
-             alt="Profile {{ $user->name }}"
-             class="w-20 h-20 rounded-full object-cover border">
-        <div class="flex-1">
-            <h2 class="text-2xl font-bold text-gray-800">{{ $user->name }}</h2>
-            <p class="text-gray-600 text-lg">{{ $user->job_title ?? 'Mahasiswa Informatika' }}</p>
-
-            {{-- Skill Tags --}}
-            <div class="flex flex-wrap gap-2 mt-4">
-                @if(isset($user->skills) && is_array($user->skills))
-                    @foreach($user->skills as $skill)
-                        @if(is_array($skill) && isset($skill['name']))
-                            <span class="px-4 py-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white rounded-full text-sm font-semibold shadow-sm">
-                                {{ $skill['name'] }}
-                            </span>
-                        @elseif(is_string($skill))
-                            <span class="px-4 py-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white rounded-full text-sm font-semibold shadow-sm">
-                                {{ $skill }}
-                            </span>
-                        @endif
-                    @endforeach
-                @elseif(isset($user->skills) && is_string($user->skills))
-                    @foreach(explode(',', $user->skills) as $skill)
-                        @if(trim($skill))
-                            <span class="px-4 py-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white rounded-full text-sm font-semibold shadow-sm">
-                                {{ trim($skill) }}
-                            </span>
-                        @endif
-                    @endforeach
-                @else
-                    <span class="px-4 py-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white rounded-full text-sm font-semibold shadow-sm">
-                        Laravel
-                    </span>
-                    <span class="px-4 py-2 bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-full text-sm font-semibold shadow-sm">
-                        React
-                    </span>
-                    <span class="px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-full text-sm font-semibold shadow-sm">
-                        Problem Solving
-                    </span>
-                @endif
+        @if($user->profile)
+            <img src="{{ asset('storage/' . $user->profile) }}" 
+                 alt="Profile {{ $user->name }}"
+                 class="w-20 h-20 rounded-full object-cover border-2 border-gray-200 group-hover:opacity-75 transition">
+        @else
+            <div class="w-20 h-20 rounded-full bg-gradient-to-br from-teal-500 to-cyan-500 flex items-center justify-center text-white font-bold text-2xl border-2 border-gray-200 group-hover:opacity-75 transition">
+                {{ strtoupper(substr($user->name, 0, 1)) }}
             </div>
+        @endif
+        
+        {{-- Optional: Tambahkan icon edit jika ingin --}}
+        @if(false) {{-- Ganti dengan kondisi jika ingin menampilkan icon edit --}}
+        <label for="photo" 
+               class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 rounded-full opacity-0 group-hover:opacity-100 transition cursor-pointer">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+        </label>
+        <input type="file" id="photo" class="hidden">
+        @endif
+             <div class="flex-1">
+        
+                <h2 class="text-2xl font-bold text-gray-800">{{ $user->name }}</h2>
+        
+                <p class="text-gray-600 text-lg">{{ $user->jurusan ?? 'Mahasiswa Informatika' }}</p>
+                    
+                {{-- Hard Skills --}}
+
+                <div class="mb-4">
+
+                    <div class="flex flex-wrap gap-2">
+                        @php
+                        $hardSkills = $user->skills->where('type', 'hard');
+                        @endphp
+                        @if($hardSkills->isNotEmpty())
+                        @foreach($hardSkills as $skill)
+                        <span class="px-4 py-1.5 bg-teal-50 text-teal-700 rounded-lg text-sm font-medium border border-teal-100 hover:bg-teal-100 transition duration-200">
+                            {{ $skill->name }}
+                        </span>
+                        @endforeach
+                        @else
+                        <span class="px-4 py-1.5 bg-gray-50 text-gray-400 rounded-lg text-sm border border-gray-200">
+                            Belum ada skill
+                        </span>
+                        @endif
+                    </div>
+                </div>
+                {{-- Soft Skills --}}
+                <div>
+                    <div class="flex flex-wrap gap-2">
+                        @php
+                        $softSkills = $user->skills->where('type', 'soft');
+                        @endphp
+                        @if($softSkills->isNotEmpty())
+                        @foreach($softSkills as $skill)
+                        <span class="px-4 py-1.5 bg-orange-50 text-orange-700 rounded-lg text-sm font-medium border border-orange-100 hover:bg-orange-100 transition duration-200">
+                            {{ $skill->name }}
+                        </span>
+                        @endforeach
+                        @else<span class="px-4 py-1.5 bg-gray-50 text-gray-400 rounded-lg text-sm border border-gray-200">
+                            Belum ada skill
+                        </span>
+                        @endif
+                    </div>
+                </div>
+
 
             {{-- Kontak --}}
             <div class="flex flex-wrap gap-3 mt-6">

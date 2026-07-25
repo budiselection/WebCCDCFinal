@@ -27,9 +27,16 @@ class TracerStudyController extends Controller
      */
     public function showSection(string $section): View|RedirectResponse
     {
-        if (!in_array($section, $this->validSections)) {
-            return $this->handleInvalidSection();
-        }
+        /// Cek periode di sini
+    $setting = TracerSetting::first();
+    $now = now();
+    $open = $setting && $setting->is_open && $now->between($setting->open_at, $setting->close_at);
+    
+    // Jika periode tidak aktif, redirect ke landing page dengan pesan error
+    if (!$open) {
+        return redirect()->route('user.tracer.index')
+            ->with('error', 'Maaf, periode pengisian tracer study sedang ditutup.');
+    }
 
         $user = Auth::user();
 
@@ -372,9 +379,18 @@ class TracerStudyController extends Controller
      */
     public function view()
     {
-        $section = TracerQuestion::where('section')
-            ->orderBy('code')
-            ->get();
-        return view('User.Tracer.form',compact('section'));
+        // Ambil data setting tracer
+    $setting = TracerSetting::first();
+    $now = now();
+    
+    // Cek apakah tracer sedang dibuka (tapi tidak digunakan di landing)
+    $open = $setting && $setting->is_open && $now->between($setting->open_at, $setting->close_at);
+    
+    // Ambil section untuk keperluan lain (jika diperlukan)
+    $section = TracerQuestion::where('section')
+        ->orderBy('code')
+        ->get();
+    
+    return view('User.Tracer.form', compact('section', 'setting', 'now', 'open'));
     }
 }

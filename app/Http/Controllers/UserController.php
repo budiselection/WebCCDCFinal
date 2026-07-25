@@ -30,7 +30,7 @@ class UserController extends Controller
 
     if (Auth::attempt([$fieldType => $request->login, 'password' => $request->password, 'is_active' => 1])) {
         $request->session()->regenerate();
-        return redirect()->intended('/user/dashboard'); // ⬅ fallback ke dashboard
+        return redirect()->intended('/'); // ⬅ fallback ke dashboard
     }
 
     return back()->withErrors([

@@ -104,13 +104,13 @@
 
             <div class="mt-8 flex flex-col md:flex-row justify-between gap-4">
                 <div>
-                    <a href="{{ route('user.tracer.export') }}" 
+                    {{-- <a href="{{ route('user.tracer.export') }}" 
                        class="inline-flex items-center bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
                         <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/>
                         </svg>
                         Export Excel
-                    </a>
+                    </a> --}}
                 </div>
                 
                 <button type="submit" 
@@ -1222,13 +1222,6 @@
                                         </div>
                                         <div class="text-left">
                                             <div class="font-semibold">Ya</div>
-                                            <div class="text-xs text-gray-500 mt-1">
-                                                @if($question->code === 'G1')
-                                                    Setuju dengan pernyataan
-                                                @else
-                                                    Jawaban afirmatif
-                                                @endif
-                                            </div>
                                         </div>
                                     </div>
                                 </button>
@@ -1246,13 +1239,6 @@
                                         </div>
                                         <div class="text-left">
                                             <div class="font-semibold">Tidak</div>
-                                            <div class="text-xs text-gray-500 mt-1">
-                                                @if($question->code === 'G1')
-                                                    Tidak setuju dengan pernyataan
-                                                @else
-                                                    Jawaban negatif
-                                                @endif
-                                            </div>
                                         </div>
                                     </div>
                                 </button>
@@ -1375,8 +1361,29 @@
                             {{ $question->question }}
                             @if($question->is_required) <span class="text-red-500">*</span> @endif
                         </label>
-
-                        @if($question->code === 'F2' || $question->code === 'F3')
+                        @if($question->code === 'F1')
+    {{-- Textarea untuk F1 --}}
+    <div class="relative">
+        <textarea name="question_{{ $question->question_id }}" 
+                  id="textarea-{{ $question->question_id }}"
+                  x-data="{ charCount: {{ strlen(old('question_'.$question->question_id, $existingAnswers[$question->question_id]->answer_text ?? '')) }} }"
+                  x-init="$watch('charCount', value => {
+                      if (value > 500) {
+                          $el.value = $el.value.substring(0, 500);
+                          charCount = 500;
+                      }
+                  })"
+                  @input="charCount = $el.value.length"
+                  rows="4"
+                  class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition resize-none"
+                  placeholder="Tulis jawaban Anda di sini..."
+                  @required($question->is_required)>{{ old('question_'.$question->question_id, $existingAnswers[$question->question_id]->answer_text ?? '') }}</textarea>
+        
+        <div class="absolute bottom-2 right-2 text-xs text-gray-400 bg-white px-2 py-1 rounded">
+            <span x-text="charCount"></span>/500
+        </div>
+    </div>
+                        @elseif($question->code === 'F2' || $question->code === 'F3')
                         <div x-data="{ selected: '{{ old('question_'.$question->question_id, $existingAnswers[$question->question_id]->answer_text ?? '') }}' }" class="space-y-3">
                             <input type="hidden" name="question_{{ $question->question_id }}" x-model="selected" @required($question->is_required)>
                             
@@ -1394,15 +1401,6 @@
                                         </div>
                                         <div class="text-left">
                                             <div class="font-semibold">Ya</div>
-                                            <div class="text-xs text-gray-500 mt-1">
-                                                @if($question->code === 'F2')
-                                                    Sudah mengikuti sertifikasi
-                                                @elseif($question->code === 'F3')
-                                                    Mengajar di perguruan tinggi
-                                                @else
-                                                    Jawaban afirmatif
-                                                @endif
-                                            </div>
                                         </div>
                                     </div>
                                 </button>
@@ -1421,13 +1419,6 @@
                                         <div class="text-left">
                                             <div class="font-semibold">Tidak</div>
                                             <div class="text-xs text-gray-500 mt-1">
-                                                @if($question->code === 'F2')
-                                                    Belum mengikuti sertifikasi
-                                                @elseif($question->code === 'F3')
-                                                    Tidak mengajar di perguruan tinggi
-                                                @else
-                                                    Jawaban negatif
-                                                @endif
                                             </div>
                                         </div>
                                     </div>

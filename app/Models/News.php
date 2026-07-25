@@ -79,10 +79,10 @@ class News extends Model
     }
     
     // Route key untuk model binding
-    public function getRouteKeyName()
-    {
-        return 'slug';
-    }
+    // public function getRouteKeyName()
+    // {
+    //     return 'slug';
+    // }
 
     // Relasi ke Administrator (news dibuat oleh admin)
     public function administrator()

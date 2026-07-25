@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\News;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 
@@ -59,28 +60,47 @@ class NewsController extends Controller
     }
 
     // Update berita
-    public function update(Request $request, News $news)
-    {
-        $request->validate([
-            'title' => 'required',
-            'category' => 'required',
-            'content' => 'required',
-        ]);
+   public function update(Request $request, News $news)
+{
+    $request->validate([
+        'title' => 'required|string|max:255',
+        'category' => 'required|string|max:100',
+        'content' => 'required|string',
+        'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+    ]);
 
-        $news->update([
-            'title' => $request->title,
-            'category' => $request->category,
-            'content' => $request->input('content'),
-            'is_published' => $request->has('is_published') ? 1 : 0,
-        ]);
+    $data = [
+        'title' => $request->title,
+        'category' => $request->category,
+        'content' => $request->content,
+        'is_published' => $request->has('is_published') ? 1 : 0,
+    ];
 
-        return redirect()->route('admin.news.index')->with('success', 'Berita berhasil diperbarui');
+    if ($request->hasFile('image')) {
+        if ($news->image_path) {
+            Storage::disk('public')->delete($news->image_path);
+        }
+        $data['image_path'] = $request->file('image')->store('news', 'public');
     }
 
-    // Hapus berita
+    if ($request->has('remove_image')) {
+        if ($news->image_path) {
+            Storage::disk('public')->delete($news->image_path);
+        }
+        $data['image_path'] = null;
+    }
+
+    $news->update($data);
+
+    return redirect()->route('admin.news.index')->with('success', 'Berita berhasil diperbarui');
+}
     public function destroy(News $news)
-    {
-        $news->delete();
-        return redirect()->route('admin.news.index')->with('success', 'Berita berhasil dihapus');
+{
+    if ($news->image_path) {
+        Storage::disk('public')->delete($news->image_path);
     }
+    
+    $news->delete();
+    return redirect()->route('admin.news.index')->with('success', 'Berita berhasil dihapus');
+}
 }

@@ -18,7 +18,7 @@ class EventController extends Controller
         $events = MiniBootcampEvent::withCount('registrations')
             ->orderBy('event_id', 'DESC')
             ->get();
-        return view('Admin.Events.index', compact('events'));
+        return view('Admin.Event.index', compact('events'));
     }
     
     /**
@@ -26,7 +26,7 @@ class EventController extends Controller
      */
     public function create()
     {
-        return view('Admin.Events.create');
+        return view('Admin.Event.create');
     }
     
     /**
@@ -74,7 +74,7 @@ class EventController extends Controller
     public function edit($id)
     {
         $event = MiniBootcampEvent::findOrFail($id);
-        return view('Admin.Events.edit', compact('event'));
+        return view('Admin.Event.edit', compact('event'));
     }
     
     /**
@@ -153,7 +153,7 @@ class EventController extends Controller
         ->orderBy('created_at', 'DESC')
         ->get();
     
-    return view('Admin.Events.participants', compact('event', 'participants'));
+    return view('Admin.Event.participants', compact('event', 'participants'));
 }
     
     /**

@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Exports\TracerExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\EventAttendanceExport;
-
+use App\Http\Controllers\TracerAdminController;
 use App\Http\Controllers\AdministratorController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\UserController;
@@ -43,7 +43,7 @@ Route::prefix('')->name('user.')->group(function () {
     Route::get('/about-me', [InformationController::class, 'indexAbout'])->name('about.me');
     Route::get('/api/about-me', [InformationController::class, 'getAboutMeData']);
     Route::get('/partners', [InformationController::class, 'userPartner'])->name('partners.indexUser');
-    
+    Route::get('/visi-misi', [InformationController::class, 'userVisiMisi'])->name('user.visi-misi');
 
     Route::post('/dismiss-warning', function () { 
         session()->forget('warning');
@@ -75,29 +75,29 @@ Route::prefix('')->name('user.')->group(function () {
 
     // Area terproteksi 
     Route::middleware(['user','profile'])->group(function () {
-
         /** Dashboard Untuk User */
-        Route::get('/dashboard', [HomeController::class, 'indexDashboard'])->name('dashboard');
-        
+        Route::get('/riwayat', [HomeController::class, 'indexDashboard'])->name('dashboard');
         /** Bagian Berita Artikel dan Career Tips */
         Route::get('/articles/{news_id}', [HomeController::class, 'ArticleDetails'])->name('artikel.detail');
         Route::get('/berita/{slug}', [HomeController::class, 'Newsdetails'])->name('berita.detail');
         Route::get('/career-tips/{news_id}', [HomeController::class, 'CareerTipsdetails'])->name('career_tips.detail');
         Route::get('/career-detail/{job_id}', [HomeController::class, 'Careerdetails'])->name('career.detail');
-        
         /** Bagian Career */
         Route::get('/jobs/{job_id}/apply', [HomeController::class, 'createJobApplication'])->name('job.apply');
         Route::post('/jobs/{job_id}/apply', [HomeController::class, 'jobApplication'])->name('job.apply.store');
-        
         /** Bagian Event */
         // Route::post('/events/{eventId}/register', [EventController::class, 'eventRegistration'])->name('user.events.register');
         Route::post('/events/{eventId}/register', [HomeController::class, 'eventRegistration'])->name('events.register');
         Route::get('/events/{id}', [HomeController::class, 'eventDetails'])->name('events.show');
-        
         /** Bagian Profil User */
         Route::get('/profile/edit', [HomeController::class, 'showprofile'])->name('profile.edit');
         Route::put('/profile/update', [HomeController::class, 'update'])->name('profile.update');
         
+        /** Bagian Tallent incubator */
+Route::get('/riwayat', [HomeController::class, 'indexUserDashboard'])->name('dashboard');
+    Route::delete('/job-application/{id}/cancel', [HomeController::class, 'cancelJobApplication'])->name('job.cancel');
+    Route::put('/event-registration/{id}/cancel', [HomeController::class, 'cancelEventRegistration'])->name('event.cancel');
+
         /** Bagian Tallent incubator */
         Route::get('/achievements', [HomeController::class, 'achievements'])->name('achievements.index');
         Route::get('/achievements/create', [HomeController::class, 'createachievements'])->name('achievements.create');
@@ -115,7 +115,6 @@ Route::prefix('')->name('user.')->group(function () {
         Route::get('/tracer-study/{section}', [TracerStudyController::class, 'showSection'])->name('section');
         Route::post('/section/{section}', [TracerStudyController::class, 'submitSection'])->name('submit');
         Route::get('/thank-you', [TracerStudyController::class, 'thankYou'])->name('thankyou');
-        Route::get('/tracer/export', function () { return Excel::download(new TracerExport, 'tracer_study.xlsx'); })->name('tracer.export');
         
         /** Bagian Assesment */    
         Route::get('/assessment', [AssessmentController::class, 'create'])->name('assessment.create');
@@ -194,8 +193,31 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('/news/{news}', [NewsController::class, 'destroy'])->name('news.destroy');
 
             /** Bagian Tracer Setting */
-        Route::get('/tracer/setting',  [TracerStudyController::class, 'edit'])->name('tracer.edit');
-        Route::put('/tracer/setting',  [TracerStudyController::class, 'update'])->name('tracer.update');
+            // Tracer Study Admin{
+        // Dashboard
+        Route::get('/tracer', [TracerAdminController::class, 'index'])->name('tracer.index');
+        
+        // Alumni list
+        Route::get('/tracer/alumni', [TracerAdminController::class, 'alumniList'])->name('tracer.alumni');
+        Route::get('/tracer/alumni/{userId}', [TracerAdminController::class, 'alumniDetail'])->name('tracer.alumni.detail');
+        Route::get('/tracer/export', [TracerAdminController::class, 'export'])->name('export');
+        
+        // Kelola pertanyaan
+        Route::get('/tracer/questions', [TracerAdminController::class, 'questionsIndex'])->name('tracer.questions');
+        Route::get('/tracer/questions/create', [TracerAdminController::class, 'questionsCreate'])->name('tracer.questions.create');
+        Route::post('/tracer/questions', [TracerAdminController::class, 'questionsStore'])->name('tracer.questions.store');
+        Route::get('/tracer/questions/{id}/edit', [TracerAdminController::class, 'questionsEdit'])->name('tracer.questions.edit');
+        Route::put('/tracer/questions/{id}', [TracerAdminController::class, 'questionsUpdate'])->name('tracer.questions.update');
+        Route::delete('/tracer/questions/{id}', [TracerAdminController::class, 'questionsDestroy'])->name('tracer.questions.destroy');
+        
+        // Pengaturan periode
+        Route::get('/tracer/settings', [TracerAdminController::class, 'settings'])->name('tracer.settings');
+        Route::put('/tracer/settings', [TracerAdminController::class, 'settingsUpdate'])->name('tracer.settings.update');
+        
+        
+   
+        Route::get('/tracer/export', function () { return Excel::download(new TracerExport, 'tracer_study.xlsx'); })->name('tracer.export');
+        
         
             /** Bagian Assesment */ 
         Route::get('/assessments', [AdminAssessmentController::class, 'index'])->name('assessments.index');
@@ -213,8 +235,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/about-me/edit', [InformationController::class, 'editAbout'])->name('about-me.edit');
         Route::put('/about-me/update', [InformationController::class, 'updateAbout'])->name('about-me.update');
 
+        /** Bagian VisiMIsi */
+        Route::get('/misi', [InformationController::class, 'indexMisi'])->name('misi.index');
+        Route::get('/misi/edit', [InformationController::class, 'editMisi'])->name('misi.edit');
+        Route::put('/misi/update', [InformationController::class, 'updateMisi'])->name('misi.update');
+        Route::patch('/misi/toggle-status', [InformationController::class, 'toggleStatusMisi'])->name('misi.toggle');
+        Route::get('/visi', [InformationController::class, 'indexVisi'])->name('visi.index');
+        Route::get('/visi/edit', [InformationController::class, 'editVisi'])->name('visi.edit');
+        Route::put('/visi/update', [InformationController::class, 'updateVisi'])->name('visi.update');
+        Route::patch('/visi/toggle-status', [InformationController::class, 'toggleStatusVisi'])->name('visi.toggle');
             /** Bagian Partner */
-        
         Route::get('partners', [InformationController::class, 'indexPartner'])->name('partners.index');
         Route::get('partners/create', [InformationController::class, 'createPartner'])->name('partners.create');
         Route::post('partners', [InformationController::class, 'storePartner'])->name('partners.store');

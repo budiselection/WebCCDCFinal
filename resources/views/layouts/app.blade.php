@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>@yield('title', 'CCDC - Tiga Serangkai University')</title>
   @vite(['resources/css/app.css', 'resources/js/app.js'])
+   <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ asset('site.webmanifest') }}">
+    
+    <!-- Untuk IE -->
+    <meta name="msapplication-TileColor" content="#0d9488">
+    <meta name="msapplication-config" content="{{ asset('browserconfig.xml') }}">
 
   {{-- SEO --}}
   <meta name="description" content="CCDC - Pusat Karier dan Pengembangan Karakter Mahasiswa Tiga Serangkai University">
@@ -14,7 +24,7 @@
   {{-- OpenGraph --}}
   <meta property="og:title" content="CCDC - Tiga Serangkai University">
   <meta property="og:description" content="Mendukung pengembangan karier mahasiswa dan alumni TSU">
-  <meta property="og:image" content="{{ asset('images/ccdc-banner.png') }}">
+  {{-- <meta property="og:image" content="{{ asset('images/ccdc-banner.png') }}"> --}}
   <meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
 <body class="font-sans text-gray-800 flex flex-col min-h-screen">
@@ -76,7 +86,7 @@
                          style="display: none;">
                         
                         {{-- Visi Misi --}}
-                        <a href="#" 
+                        <a href="{{ route('user.user.visi-misi') }}" 
                            class="block px-4 py-3 hover:bg-teal-50 hover:text-teal-700 transition-colors border-l-4 border-transparent hover:border-teal-500 group">
                             <div class="flex items-center space-x-3">
                                 <svg class="w-5 h-5 text-teal-600 group-hover:text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -318,6 +328,10 @@
            class="block px-4 py-2 hover:bg-teal-50/80 hover:text-teal-700 transition-colors mx-2 rounded-lg">
             Assesment
         </a>
+        <a href="{{ route('user.dashboard') }}" 
+           class="block px-4 py-2 hover:bg-teal-50/80 hover:text-teal-700 transition-colors mx-2 rounded-lg">
+            Riwayat
+        </a>
         <div class="border-t border-gray-200/50 my-2 mx-3"></div>
         <form action="{{ route('user.logout') }}" method="POST" 
               class="block px-4 py-2 text-red-600 hover:bg-red-50/80 hover:text-red-700 transition-colors mx-2 rounded-lg">
@@ -367,13 +381,13 @@
             </svg>
         </button>
         <div x-show="aboutMobileOpen" class="pl-6 space-y-2 border-l-2 border-teal-500 ml-3">
-            <a href="#" class="block py-2 hover:text-yellow-400 text-sm flex items-center space-x-2">
+            <a href="{{ route('user.user.visi-misi') }}" class="block py-2 hover:text-yellow-400 text-sm flex items-center space-x-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                 </svg>
                 <span>Visi & Misi</span>
             </a>
-            <a href="#" class="block py-2 hover:text-yellow-400 text-sm flex items-center space-x-2">
+            <a href="{{ route('user.partners.indexUser') }}" class="block py-2 hover:text-yellow-400 text-sm flex items-center space-x-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
                 </svg>

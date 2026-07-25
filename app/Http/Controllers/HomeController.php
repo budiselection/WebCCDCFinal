@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use App\Models\JobVacancy;
 use App\Models\JobApplication;
 use App\Models\MinibootcampEvent;
@@ -34,7 +36,6 @@ class HomeController extends Controller
                   ->orderBy('banner_id')
                   ->get(['title', 'image_path', 'link_url']);
     
-    // ✅ GUNAKAN SCOPE DARI MODEL  
         $banners = Banner::typeBanner()
                     ->active()
                     ->latest()
@@ -52,8 +53,6 @@ class HomeController extends Controller
         $careerTips  = News::where('category', 'career_tips')->latest()->take(5)->get();
         $articles    = News::where('category', 'artikel')->latest()->take(5)->get();
         $partners = Banner::partner()->active()->orderBy('banner_id')->get(['title', 'image_path', 'link_url']);
-    
-    // ✅ GUNAKAN SCOPE DARI MODEL
     $banners     = Banner::typeBanner()
                         ->active()
                         ->latest()
@@ -108,13 +107,42 @@ class HomeController extends Controller
           $articles = News::where('news_id', $news_id)->latest()->firstOrFail();
         return view('User.Artikel.artikel-detail', compact('articles'));
     }
-    public function CareerTips(){
-        $career_tips    = News::where('category', 'career_tips')->latest()->paginate(6, ['*'], 'tips_page');
+    /**
+     * Menampilkan daftar career tips
+     */
+    public function CareerTips()
+    {
+        $career_tips = News::where('category', 'career_tips')
+            ->where('is_published', true) // Hanya yang dipublikasikan
+            ->latest()
+            ->paginate(6, ['*'], 'tips_page');
+        
         return view('User.CareerTips.CareerTips', compact('career_tips'));
     }
-    public function CareerTipsDetails($news_id){
-          $career_tips = News::where('news_id', $news_id)->latest()->firstOrFail();
-        return view('User.CareerTips.CareerTips-detail', compact('career_tips'));
+
+    /**
+     * Menampilkan detail career tips
+     */
+    public function CareerTipsDetails($news_id)
+    {
+        $career_tips = News::where('news_id', $news_id)
+            ->where('category', 'career_tips')
+            ->where('is_published', true) // Hanya yang dipublikasikan
+            ->firstOrFail();
+
+        // Ambil career tips terkait (kecuali yang sedang dibaca)
+        $relatedTips = News::where('category', 'career_tips')
+            ->where('is_published', true)
+            ->where('news_id', '!=', $news_id)
+            ->latest()
+            ->take(3)
+            ->get();
+
+        // Hitung estimasi waktu baca
+        $wordCount = str_word_count(strip_tags($career_tips->content));
+        $readTime = ceil($wordCount / 200);
+
+        return view('User.CareerTips.CareerTips-detail', compact('career_tips', 'relatedTips', 'readTime'));
     }
 
     public function Career(){
@@ -135,8 +163,8 @@ class HomeController extends Controller
      public function jobApplication(Request $request , $job_id)
     {
          $request->validate([
-        'cv'          => 'required|mimes:pdf,doc,docx|max:2048',
-        'coverletter' => 'nullable|mimes:pdf,doc,docx|max:2048',
+        'cv'          => 'required|mimes:pdf,doc,docx|max:6144',
+        'coverletter' => 'nullable|mimes:pdf,doc,docx|max:6144',
     ]);
 
     // cek apakah user sudah apply
@@ -227,10 +255,11 @@ class HomeController extends Controller
         return view('User.Profile.edit', compact('user'));
     }
 
-    public function update(Request $request)
-    {
- $user = Auth::user();
+   public function update(Request $request)
+{
+    $user = Auth::user();
 
+    // Validasi data kecuali file
     $validated = $request->validate([
         'name' => 'required|string|max:100',
         'email' => 'required|email|max:100|unique:users,email,' . $user->user_id . ',user_id',
@@ -244,9 +273,33 @@ class HomeController extends Controller
         'hard_skills.*' => 'string|max:50',
         'soft_skills' => 'nullable|array',
         'soft_skills.*' => 'string|max:50',
+        'profil' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // nullable biar tidak wajib
     ]);
 
-    $user->update($validated);
+    // Update data user (tanpa file)
+    $user->update([
+        'name' => $validated['name'],
+        'email' => $validated['email'],
+        'username' => $validated['username'],
+        'no_hp' => $validated['no_hp'] ?? null,
+        'gender' => $validated['gender'] ?? null,
+        'alamat' => $validated['alamat'] ?? null,
+        'jurusan' => $validated['jurusan'] ?? null,
+        'graduation_year' => $validated['graduation_year'] ?? null,
+    ]);
+
+    // Handle upload foto profil jika ada
+    if ($request->hasFile('profil')) {
+        // Hapus foto lama jika ada
+        if ($user->profile) {
+            Storage::disk('public')->delete($user->profile);
+        }
+        
+        // Simpan foto baru
+        $path = $request->file('profil')->store('profile-photos', 'public');
+        $user->profile = $path;
+        $user->save();
+    }
 
     // Ambil data dari form
     $hardSkills = $request->input('hard_skills', []);
@@ -254,26 +307,24 @@ class HomeController extends Controller
     $deletedHard = $request->input('deleted_hard_skills', []);
     $deletedSoft = $request->input('deleted_soft_skills', []);
 
-
     // Hapus relasi user-skill
-if (!empty($deletedHard)) {
-    $user->skills()->detach($deletedHard);
+    if (!empty($deletedHard)) {
+        $user->skills()->detach($deletedHard);
 
-    // Hapus skill dari tabel 'skills' jika tidak dipakai user lain
-    Skill::whereIn('skill_id', $deletedHard)
-        ->whereDoesntHave('users')
-        ->delete();
-}
+        // Hapus skill dari tabel 'skills' jika tidak dipakai user lain
+        Skill::whereIn('skill_id', $deletedHard)
+            ->whereDoesntHave('users')
+            ->delete();
+    }
 
-if (!empty($deletedSoft)) {
-    $user->skills()->detach($deletedSoft);
+    if (!empty($deletedSoft)) {
+        $user->skills()->detach($deletedSoft);
 
-    // Hapus skill dari tabel 'skills' jika tidak dipakai user lain
-    Skill::whereIn('skill_id', $deletedSoft)
-        ->whereDoesntHave('users')
-        ->delete();
-}
-
+        // Hapus skill dari tabel 'skills' jika tidak dipakai user lain
+        Skill::whereIn('skill_id', $deletedSoft)
+            ->whereDoesntHave('users')
+            ->delete();
+    }
 
     // Simpan hard skill baru
     foreach ($hardSkills as $name) {
@@ -286,9 +337,10 @@ if (!empty($deletedSoft)) {
         $skill = Skill::firstOrCreate(['name' => $name, 'type' => 'soft']);
         $user->skills()->syncWithoutDetaching([$skill->skill_id]);
     }
+    
     return redirect()->route('user.profile.edit')
                  ->with('success', 'Profil berhasil diperbarui!');
-    }
+}
     public function Achievements()
     {
         $achievements = Achievement::where('user_id', Auth::id())->latest()->get();
@@ -358,22 +410,29 @@ if (!empty($deletedSoft)) {
     }
     public function indextallent(Request $request)
 {
-    // Query dasar
-    $query = User::with(['achievements' => function($q) {
+    $query = User::with(['skills', 'achievements' => function($q) {
         $q->withCount('likes');
     }]);
 
-    // Search
+    // Search dengan pengecekan kolom yang ada
     if ($request->search) {
         $query->where(function($q) use ($request) {
-            $q->where('name', 'like', "%{$request->search}%")
-              ->orWhere('job_title', 'like', "%{$request->search}%");
+            $q->where('name', 'like', "%{$request->search}%");
+            
+            // Cek apakah kolom jurusan ada
+            if (Schema::hasColumn('users', 'jurusan')) {
+                $q->orWhere('jurusan', 'like', "%{$request->search}%");
+            }
+            
+            // Cek apakah kolom email ada (opsional)
+            if (Schema::hasColumn('users', 'email')) {
+                $q->orWhere('email', 'like', "%{$request->search}%");
+            }
         });
     }
 
-    // Filter - SEDERHANAKAN DULU
+    // Filter
     if ($request->filter === 'popular') {
-        // Cara sederhana dulu
         $query->whereHas('achievements', function($q) {
             $q->has('likes', '>', 0);
         })->latest('user_id');
@@ -473,9 +532,58 @@ public function toggleLike($id)
         'is_liked' => $isLiked
     ]);
 }
- public function talents(Request $request)
+ /**
+     * Tampilkan halaman dashboard user
+     */
+    public function indexUserDashboard()
     {
-       
+        $user = Auth::user();
+        
+        // Ambil semua lamaran pekerjaan user
+        $jobApplications = JobApplication::with('job')
+            ->where('user_id', $user->user_id)  // user_id sebagai primary key di tabel users
+            ->orderBy('created_at', 'DESC')
+            ->get();
+        
+        // Ambil semua pendaftaran event user
+        $eventRegistrations = EventRegistration::with('event')
+            ->where('user_id', $user->user_id)  // user_id sebagai primary key
+            ->orderBy('created_at', 'DESC')
+            ->get();
+        
+        return view('User.Dashboard', compact('jobApplications', 'eventRegistrations'));
+    }
+    
+    /**
+     * Cancel lamaran pekerjaan
+     */
+    public function cancelJobApplication($id)
+    {
+        $application = JobApplication::where('user_id', Auth::user()->user_id)
+            ->where('application_id', $id)
+            ->firstOrFail();
+        
+        // Hapus lamaran (karena tidak ada kolom status di model)
+        $application->delete();
+        
+        return redirect()->back()->with('success', 'Lamaran pekerjaan berhasil dibatalkan');
+    }
+    
+    /**
+     * Cancel pendaftaran event
+     */
+    public function cancelEventRegistration($id)
+    {
+        $registration = EventRegistration::where('user_id', Auth::user()->user_id)
+            ->where('reg_id', $id)
+            ->firstOrFail();
+        
+        // Update status menjadi 'cancelled' (sesuai dengan kolom status di tabel)
+        $registration->update([
+            'status' => 'cancelled'
+        ]);
+        
+        return redirect()->back()->with('success', 'Pendaftaran event berhasil dibatalkan');
     }
 
 }

@@ -6,10 +6,38 @@
 <!-- Hero Section -->
 <div class="bg-gradient-to-r from-teal-700 to-teal-900 text-white py-16">
     <div class="max-w-7xl mx-auto px-6 text-center">
+        {{-- Tampilkan pesan error jika ada --}}
+        @if(session('error'))
+        <div class="max-w-2xl mx-auto mb-8">
+            <div class="bg-red-50 border-l-4 border-red-400 p-4 rounded-lg text-left">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm text-red-800">{{ session('error') }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @endif
+
         <h1 class="text-4xl md:text-5xl font-bold mb-4">TRACER STUDY</h1>
         <p class="text-xl md:text-2xl mb-8">Lacak Jejak Karir Alumni Tiga Serangkai University</p>
+        
+        {{-- Tampilkan info periode jika ada --}}
+        @if(isset($setting) && $setting->open_at && $setting->close_at)
+        <div class="text-sm text-teal-100 mb-4">
+            Periode: {{ \Carbon\Carbon::parse($setting->open_at)->format('d M Y H:i') }} - 
+            {{ \Carbon\Carbon::parse($setting->close_at)->format('d M Y H:i') }}
+        </div>
+        @endif
+        
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="#isi-tracer" class="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-semibold px-8 py-3 rounded-lg transition duration-300">
+            <a href="{{ route('user.section', ['section' => 'A']) }}" 
+               class="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-semibold px-8 py-3 rounded-lg transition duration-300">
                 Isi Tracer Sekarang
             </a>
             <a href="#panduan" class="border-2 border-white hover:bg-white hover:text-teal-900 font-semibold px-8 py-3 rounded-lg transition duration-300">

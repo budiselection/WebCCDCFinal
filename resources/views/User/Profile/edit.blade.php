@@ -16,43 +16,104 @@
       </a>
     </div>
 
-    <!-- Header -->
-    <div class="flex items-center space-x-4 mb-8">
-      <img src="{{ $user->avatar_url ?? 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=0D8ABC&color=fff&size=100' }}"
-           class="w-20 h-20 rounded-full border-2 border-gray-200 object-cover">
-      <div>
-        <h2 class="text-2xl font-semibold text-gray-800">{{ $user->name }}</h2>
-        <p class="text-gray-500">{{ $user->email }}</p>
-      </div>
-    </div>
-
-    <!-- Form -->
-    <form action="{{ route('user.profile.update') }}" method="POST" class="space-y-6">
+    <!-- Form dengan enctype untuk upload file -->
+    <form action="{{ route('user.profile.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
       @csrf
       @method('PUT')
 
+
+      <!-- Header & Upload Foto -->
+<div class="flex items-start space-x-6 mb-8">
+    <!-- Preview Foto -->
+    <div class="relative group">
+        @if($user->profile)
+            <img id="preview" 
+                 src="{{ asset('storage/' . $user->profile) }}"
+                 class="w-24 h-24 rounded-full border-2 border-gray-200 object-cover group-hover:opacity-75 transition">
+        @else
+            <div id="preview" 
+                 class="w-24 h-24 rounded-full border-2 border-gray-200 bg-teal-100 flex items-center justify-center text-teal-700 font-bold text-2xl group-hover:opacity-75 transition">
+                {{ strtoupper(substr($user->name, 0, 1)) }}
+            </div>
+        @endif
+        
+        <!-- Label upload (muncul saat hover) -->
+        <label for="photo" 
+               class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 rounded-full opacity-0 group-hover:opacity-100 transition cursor-pointer">
+            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+        </label>
+        
+        <input type="file" 
+               id="photo" 
+               name="profil" 
+               accept="image/jpeg,image/png,image/jpg"
+               class="hidden">
+    </div>
+    
+    <!-- Info User -->
+    <div>
+        <h2 class="text-2xl font-semibold text-gray-800">{{ $user->name }}</h2>
+        <p class="text-gray-500">{{ $user->email }}</p>
+        <p class="text-xs text-gray-400 mt-2">Klik foto untuk mengubah. Format: JPG, PNG. Maksimal 2 MB</p>
+        
+        <!-- Pesan error foto -->
+        @error('profil')
+            <p class="text-sm text-red-600 mt-2">{{ $message }}</p>
+        @enderror
+        
+        <!-- Pesan sukses upload -->
+        @if(session('photo_success'))
+            <p class="text-sm text-green-600 mt-2">✅ {{ session('photo_success') }}</p>
+        @endif
+    </div>
+</div>
+
+      <!-- Progress bar upload -->
+      <div id="upload-progress" class="hidden mb-4">
+        <div class="bg-gray-200 rounded-full h-2">
+          <div id="progress-bar" class="bg-teal-600 h-2 rounded-full" style="width: 0%"></div>
+        </div>
+        <p id="progress-text" class="text-sm text-gray-600 mt-1">Mengupload...</p>
+      </div>
+
+      <!-- Sisa form Anda tetap sama -->
       <div class="space-y-2">
         <label class="block text-sm font-medium text-gray-700">Full Name</label>
         <input type="text" name="name" value="{{ old('name', $user->name) }}"
                class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition">
+        @error('name')
+          <p class="text-sm text-red-600">{{ $message }}</p>
+        @enderror
       </div>
 
       <div class="space-y-2">
         <label class="block text-sm font-medium text-gray-700">Email</label>
         <input type="email" name="email" value="{{ old('email', $user->email) }}"
                class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition">
+        @error('email')
+          <p class="text-sm text-red-600">{{ $message }}</p>
+        @enderror
       </div>
 
       <div class="space-y-2">
         <label class="block text-sm font-medium text-gray-700">Username</label>
         <input type="text" name="username" value="{{ old('username', $user->username) }}"
                class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition">
+        @error('username')
+          <p class="text-sm text-red-600">{{ $message }}</p>
+        @enderror
       </div>
 
       <div class="space-y-2">
         <label class="block text-sm font-medium text-gray-700">No. HP</label>
         <input type="text" name="no_hp" value="{{ old('no_hp', $user->no_hp) }}"
                class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition">
+        @error('no_hp')
+          <p class="text-sm text-red-600">{{ $message }}</p>
+        @enderror
       </div>
 
       <div x-data="{ 
@@ -232,6 +293,9 @@
           <label class="block text-sm font-medium text-gray-700">Tahun Lulus</label>
           <input type="number" name="graduation_year" value="{{ old('graduation_year', $user->graduation_year) }}"
                  class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition">
+          @error('graduation_year')
+            <p class="text-sm text-red-600">{{ $message }}</p>
+          @enderror
       </div>
 
       <!-- Hard Skill -->
@@ -324,6 +388,96 @@ function skillInput(type) {
     }
   };
 }
+
+// Upload foto dengan preview dan validasi
+document.getElementById('photo').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    
+    if (!file) return;
+    
+    // Validasi tipe file
+    const validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+    if (!validTypes.includes(file.type)) {
+        alert('Format gambar harus JPG atau PNG');
+        this.value = '';
+        return;
+    }
+    
+    // Validasi ukuran (2 MB)
+    const maxSize = 2 * 1024 * 1024;
+    if (file.size > maxSize) {
+        const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+        alert(`Ukuran foto terlalu besar (${sizeMB} MB). Maksimal 2 MB`);
+        this.value = '';
+        return;
+    }
+    
+    // Preview gambar
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        document.getElementById('preview').src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    
+    // Tampilkan progress bar
+    document.getElementById('upload-progress').classList.remove('hidden');
+    
+    // Auto upload via AJAX (opsional, bisa juga submit form biasa)
+    autoUploadPhoto(file);
+});
+
+function autoUploadPhoto(file) {
+    const formData = new FormData();
+    formData.append('profil', file);
+    formData.append('_token', '{{ csrf_token() }}');
+    
+    // Simulasi progress
+    let progress = 0;
+    const interval = setInterval(() => {
+        progress += 10;
+        document.getElementById('progress-bar').style.width = progress + '%';
+        if (progress >= 100) {
+            clearInterval(interval);
+            setTimeout(() => {
+                document.getElementById('upload-progress').classList.add('hidden');
+            }, 500);
+        }
+    }, 100);
+    
+    // Upload ke server
+    fetch('{{ route("user.profile.update") }}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Tampilkan pesan sukses
+            const alert = document.createElement('div');
+            alert.className = 'fixed top-4 right-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg shadow-lg z-50';
+            alert.innerHTML = '✅ ' + data.message;
+            document.body.appendChild(alert);
+            setTimeout(() => alert.remove(), 3000);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+}
 </script>
+
+<style>
+/* Animasi untuk upload progress */
+#upload-progress {
+    transition: all 0.3s ease;
+}
+
+#progress-bar {
+    transition: width 0.3s ease;
+}
+</style>
 
 @endsection

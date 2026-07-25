@@ -78,7 +78,7 @@ class JobController extends Controller
     {
         return view('Admin.Jobs.create');
     }
-   public function store(Request $request)
+  public function store(Request $request)
 {
     $validated = $request->validate([
         'judul'          => 'required|string|max:150',
@@ -94,8 +94,17 @@ class JobController extends Controller
         'company_name'   => 'required|string|max:100',
         'company_email'  => 'required|email|max:100',
         'company_phone'  => 'nullable|string|max:20',
-        'is_published'   => 'required|in:draft,published,closed',
+        'is_published'   => 'required|in:draft,published,closed', // validasi tetap pake string
     ]);
+
+    // Konversi status dari string ke integer
+    $statusMap = [
+        'draft' => 0,
+        'published' => 1,
+        'closed' => 2, // atau 0 juga? tergantung kebutuhan
+    ];
+    
+    $validated['is_published'] = $statusMap[$request->is_published];
 
     if ($request->hasFile('foto_path')) {
         $validated['foto_path'] = $request->file('foto_path')->store('job_photos', 'public');
@@ -116,7 +125,7 @@ class JobController extends Controller
     }
 
     public function update(Request $request, $id)
-    {
+{
     $job = JobVacancy::findOrFail($id);
 
     $validated = $request->validate([
@@ -136,19 +145,26 @@ class JobController extends Controller
         'is_published'   => 'required|in:draft,published,closed',
     ]);
 
-        if ($request->hasFile('foto_path')) {
-            // hapus foto lama
-            if ($job->foto_path && Storage::disk('public')->exists($job->foto_path)) {
-                Storage::disk('public')->delete($job->foto_path);
-            }
-                $validated['foto_path'] = $request->file('foto_path')->store('job_photos', 'public');
-            }
+    $statusMap = [
+        'draft' => 0,
+        'published' => 1,
+        'closed' => 2, 
+    ];
+    
+    $validated['is_published'] = $statusMap[$request->is_published];
 
-        $job->update($validated);
-
-        // dd($job);
-         return redirect()->route('admin.jobs.index')->with('success', 'Lowongan berhasil diperbarui.');
+    if ($request->hasFile('foto_path')) {
+        // hapus foto lama
+        if ($job->foto_path && Storage::disk('public')->exists($job->foto_path)) {
+            Storage::disk('public')->delete($job->foto_path);
+        }
+        $validated['foto_path'] = $request->file('foto_path')->store('job_photos', 'public');
     }
+
+    $job->update($validated);
+
+    return redirect()->route('admin.jobs.index')->with('success', 'Lowongan berhasil diperbarui.');
+}
 
 
     /**

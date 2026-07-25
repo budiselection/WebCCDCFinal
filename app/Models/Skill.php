@@ -23,4 +23,13 @@ class Skill extends Model
         return $this->belongsToMany(User::class, 'skill_user', 'skill_id', 'user_id')
                     ->withTimestamps();
     }
+     public function scopeHard($query)
+    {
+        return $query->where('type', 'hard');
+    }
+    
+    public function scopeSoft($query)
+    {
+        return $query->where('type', 'soft');
+    }
 }
