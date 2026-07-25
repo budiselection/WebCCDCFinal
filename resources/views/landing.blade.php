@@ -80,7 +80,7 @@
 {{-- Layout Utama --}}
 <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-6 px-4 py-12">
     {{-- Sidebar Kiri --}}
-    <div class="space-y-6 md:col-span-1">
+    <div class="md:col-span-1 flex flex-col gap-6">
         {{-- Event --}}
         <div class="bg-white shadow-md rounded-xl overflow-hidden hover:-translate-y-1 hover:shadow-2xl hover:shadow-teal-500/20 transition flex flex-col h-full">
             <h3 class="bg-teal-700 text-white px-4 py-3 font-semibold">Upcoming Event</h3>
@@ -121,8 +121,8 @@
     </div>
 
     {{-- Konten Lowongan (Tengah) --}}
-    <div class="md:col-span-2 space-y-6">
-        <div class="bg-white shadow-md rounded-xl p-6 hover:-translate-y-1 hover:shadow-2xl hover:shadow-teal-500/20 transition min-h-full">
+    <div class="md:col-span-2">
+        <div class="bg-white shadow-md rounded-xl p-6 hover:-translate-y-1 hover:shadow-2xl hover:shadow-teal-500/20 transition h-full">
             <h2 class="text-xl font-bold text-teal-700 mb-4">Lowongan Terbaru</h2>
 
             @forelse($vacancies as $job)
@@ -190,7 +190,7 @@
     </div>
 
     {{-- Sidebar Kanan --}}
-    <div class="space-y-6 md:col-span-1">
+    <div class="md:col-span-1 flex flex-col gap-6">
         {{-- Berita --}}
         <div class="bg-white shadow-md rounded-xl overflow-hidden hover:-translate-y-1 hover:shadow-2xl hover:shadow-teal-500/20 transition flex flex-col h-full">
             <h3 class="bg-teal-700 text-white px-4 py-3 font-semibold">Berita Terbaru</h3>
