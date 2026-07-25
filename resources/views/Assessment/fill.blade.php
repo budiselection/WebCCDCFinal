@@ -494,6 +494,7 @@ function updateStatusMessages(competency) {
 document.getElementById('assessmentForm').addEventListener('submit', function(e) {
     let isValid = true;
     const errorMessages = [];
+    const missingLevel1 = [];
     
     // Check each competency
     competencies.forEach(competency => {
@@ -505,7 +506,7 @@ document.getElementById('assessmentForm').addEventListener('submit', function(e)
         
         if (!level1Checked) {
             isValid = false;
-            errorMessages.push(`- ${competency}: Level 1 belum dijawab`);
+            missingLevel1.push(competency);
         }
         
         // Check if higher levels are answered when they shouldn't be
@@ -523,19 +524,45 @@ document.getElementById('assessmentForm').addEventListener('submit', function(e)
     
     if (!isValid) {
         e.preventDefault();
-        let message = 'Mohon perbaiki kesalahan berikut:\n\n';
-        message += errorMessages.join('\n');
-        message += '\n\nSilakan periksa kembali jawaban Anda.';
+        let message = '⚠️ Penilaian belum lengkap!\n\n';
+        
+        if (missingLevel1.length > 0) {
+            message += '📋 Kategori yang belum dijawab Level 1:\n';
+            missingLevel1.forEach((c, idx) => {
+                message += `   ${idx + 1}. ${c}\n`;
+            });
+            message += '\n';
+        }
+        
+        if (errorMessages.length > 0) {
+            message += '❌ Kesalahan pengisian:\n';
+            errorMessages.forEach(msg => {
+                message += `   ${msg}\n`;
+            });
+            message += '\n';
+        }
+        
+        message += 'Silakan lengkapi semua penilaian sebelum submit.';
         alert(message);
         
         // Go to first competency with error
-        if (errorMessages.length > 0) {
+        if (missingLevel1.length > 0) {
+            showCompetency(missingLevel1[0]);
+        } else if (errorMessages.length > 0) {
             const firstError = errorMessages[0];
             const competencyMatch = firstError.match(/^-\s(.+?):/);
             if (competencyMatch) {
                 showCompetency(competencyMatch[1]);
             }
         }
+        return false;
+    }
+    
+    // Show confirmation before submit
+    const confirmed = confirm('Apakah Anda yakin semua penilaian sudah benar dan ingin mengirimkan hasil assessment?');
+    if (!confirmed) {
+        e.preventDefault();
+        return false;
     }
 });
 

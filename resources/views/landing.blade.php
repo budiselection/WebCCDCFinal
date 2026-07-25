@@ -82,9 +82,9 @@
     {{-- Sidebar Kiri --}}
     <div class="space-y-6 md:col-span-1">
         {{-- Event --}}
-        <div class="bg-white shadow-md rounded-xl overflow-hidden hover:-translate-y-1 hover:shadow-2xl hover:shadow-teal-500/20 transition">
+        <div class="bg-white shadow-md rounded-xl overflow-hidden hover:-translate-y-1 hover:shadow-2xl hover:shadow-teal-500/20 transition flex flex-col h-full">
             <h3 class="bg-teal-700 text-white px-4 py-3 font-semibold">Upcoming Event</h3>
-            <ul class="divide-y divide-gray-200">
+            <ul class="divide-y divide-gray-200 flex-grow">
                 @forelse($events as $event)
                     <li class="p-4 hover:bg-gray-50">
                         <div class="font-medium text-gray-800">{{ $event->title }}</div>
@@ -94,15 +94,15 @@
                     <li class="p-4 text-gray-500 text-center">Belum ada event</li>
                 @endforelse
             </ul>
-            <div class="text-right px-4 py-3 bg-gray-50">
+            <div class="text-right px-4 py-3 bg-gray-50 mt-auto">
                 <a href="{{ route('user.events.index') }}" class="text-teal-700 font-medium hover:underline">Selengkapnya »</a>
             </div>
         </div>
 
         {{-- Tips Karir --}}
-        <div class="bg-white shadow-md rounded-xl overflow-hidden hover:-translate-y-1 hover:shadow-2xl hover:shadow-teal-500/20 transition">
+        <div class="bg-white shadow-md rounded-xl overflow-hidden hover:-translate-y-1 hover:shadow-2xl hover:shadow-teal-500/20 transition flex flex-col h-full">
             <h3 class="bg-teal-700 text-white px-4 py-3 font-semibold">Career Tips</h3>
-            <ul class="divide-y divide-gray-200">
+            <ul class="divide-y divide-gray-200 flex-grow">
                 @forelse($careerTips as $tips)
                     <li class="p-4 hover:bg-gray-50">
                         <div class="font-medium text-gray-800">{{ $tips->title }}</div>
@@ -114,7 +114,7 @@
                     <li class="p-4 text-gray-500 text-center">Belum ada tips</li>
                 @endforelse
             </ul>
-            <div class="text-right px-4 py-3 bg-gray-50">
+            <div class="text-right px-4 py-3 bg-gray-50 mt-auto">
                 <a href="{{ route('user.career.index') }}" class="text-teal-700 font-medium hover:underline">Selengkapnya »</a>
             </div>
         </div>
@@ -122,7 +122,7 @@
 
     {{-- Konten Lowongan (Tengah) --}}
     <div class="md:col-span-2 space-y-6">
-        <div class="bg-white shadow-md rounded-xl p-6 hover:-translate-y-1 hover:shadow-2xl hover:shadow-teal-500/20 transition">
+        <div class="bg-white shadow-md rounded-xl p-6 hover:-translate-y-1 hover:shadow-2xl hover:shadow-teal-500/20 transition min-h-full">
             <h2 class="text-xl font-bold text-teal-700 mb-4">Lowongan Terbaru</h2>
 
             @forelse($vacancies as $job)
@@ -192,9 +192,9 @@
     {{-- Sidebar Kanan --}}
     <div class="space-y-6 md:col-span-1">
         {{-- Berita --}}
-        <div class="bg-white shadow-md rounded-xl overflow-hidden hover:-translate-y-1 hover:shadow-2xl hover:shadow-teal-500/20 transition">
+        <div class="bg-white shadow-md rounded-xl overflow-hidden hover:-translate-y-1 hover:shadow-2xl hover:shadow-teal-500/20 transition flex flex-col h-full">
             <h3 class="bg-teal-700 text-white px-4 py-3 font-semibold">Berita Terbaru</h3>
-            <ul class="divide-y divide-gray-200">
+            <ul class="divide-y divide-gray-200 flex-grow">
                 @forelse($news as $item)
                     <li class="p-4 hover:bg-gray-50">
                         <div class="font-medium text-gray-800">{{ $item->title }}</div>
@@ -206,15 +206,15 @@
                     <li class="p-4 text-gray-500 text-center">Belum ada berita</li>
                 @endforelse
             </ul>
-            <div class="text-right px-4 py-3 bg-gray-50">
+            <div class="text-right px-4 py-3 bg-gray-50 mt-auto">
                 <a href="{{ route('user.berita.index') }}" class="text-teal-700 font-medium hover:underline">Selengkapnya »</a>
             </div>
         </div>
 
         {{-- Artikel --}}
-        <div class="bg-white shadow-md rounded-xl overflow-hidden hover:-translate-y-1 hover:shadow-2xl hover:shadow-teal-500/20 transition">
+        <div class="bg-white shadow-md rounded-xl overflow-hidden hover:-translate-y-1 hover:shadow-2xl hover:shadow-teal-500/20 transition flex flex-col h-full">
             <h3 class="bg-teal-700 text-white px-4 py-3 font-semibold">Artikel Terbaru</h3>
-            <ul class="divide-y divide-gray-200">
+            <ul class="divide-y divide-gray-200 flex-grow">
                 @forelse($articles as $article)
                     <li class="p-4 hover:bg-gray-50">
                         <div class="font-medium text-gray-800">{{ $article->title }}</div>
@@ -226,7 +226,7 @@
                     <li class="p-4 text-gray-500 text-center">Belum ada artikel</li>
                 @endforelse
             </ul>
-            <div class="text-right px-4 py-3 bg-gray-50">
+            <div class="text-right px-4 py-3 bg-gray-50 mt-auto">
                 <a href="{{ route('user.berita.index') }}" class="text-teal-700 font-medium hover:underline">Selengkapnya »</a>
             </div>
         </div>
