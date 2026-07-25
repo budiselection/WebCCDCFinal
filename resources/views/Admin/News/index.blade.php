@@ -19,54 +19,58 @@
     </div>
 
     <!-- Header Section -->
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-        <div>
-            <h1 class="text-2xl md:text-3xl font-bold text-gray-800">Daftar Berita</h1>
-            <p class="text-sm text-gray-500 mt-1">Kelola semua berita, artikel, dan tips karir</p>
-        </div>
-        
-        <div class="flex flex-col sm:flex-row gap-3">
-            <!-- Filter Dropdown -->
-            <div class="relative" x-data="{ open: false }">
-                <button @click="open = !open" 
-                        class="w-full sm:w-auto px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
-                    </svg>
-                    {{ request('category') ? ucfirst(str_replace('_', ' ', request('category'))) : 'Semua Kategori' }}
-                </button>
-                
-                <div x-show="open" 
-                     @click.away="open = false"
-                     x-transition
-                     class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-10">
-                    <a href="{{ route('admin.news.index') }}" 
-                       class="block px-4 py-2 text-sm hover:bg-gray-50 {{ !request('category') ? 'bg-teal-50 text-teal-600' : 'text-gray-700' }}">
-                        Semua Kategori
-                    </a>
-                    <a href="{{ route('admin.news.index', ['category' => 'berita']) }}" 
-                       class="block px-4 py-2 text-sm hover:bg-gray-50 {{ request('category') == 'berita' ? 'bg-teal-50 text-teal-600' : 'text-gray-700' }}">
-                        📰 Berita
-                    </a>
-                    <a href="{{ route('admin.news.index', ['category' => 'career_tips']) }}" 
-                       class="block px-4 py-2 text-sm hover:bg-gray-50 {{ request('category') == 'career_tips' ? 'bg-teal-50 text-teal-600' : 'text-gray-700' }}">
-                        💼 Career Tips
-                    </a>
-                    <a href="{{ route('admin.news.index', ['category' => 'artikel']) }}" 
-                       class="block px-4 py-2 text-sm hover:bg-gray-50 {{ request('category') == 'artikel' ? 'bg-teal-50 text-teal-600' : 'text-gray-700' }}">
-                        📝 Artikel
-                    </a>
-                </div>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold text-gray-800">Daftar Berita</h1>
+                <p class="text-sm text-gray-500 mt-1">Kelola semua berita, artikel, dan tips karir</p>
             </div>
             
-            <!-- Tombol Tambah -->
-            <a href="{{ route('admin.news.create') }}" 
-               class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-colors flex items-center justify-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                </svg>
-                Tambah Berita
-            </a>
+            <form method="GET" action="{{ route('admin.news.index') }}" class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                <!-- Search Box -->
+                <div class="relative flex-grow">
+                    <input type="text" 
+                           name="search"
+                           value="{{ request('search') }}"
+                           placeholder="Cari berita..." 
+                           class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-teal-500 focus:border-teal-500 w-full">
+                    <svg class="w-5 h-5 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                
+                <!-- Filter Kategori -->
+                <select name="category" onchange="this.form.submit()" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-teal-500 focus:border-teal-500">
+                    <option value="">Semua Kategori</option>
+                    <option value="berita" {{ request('category') == 'berita' ? 'selected' : '' }}>📰 Berita</option>
+                    <option value="career_tips" {{ request('category') == 'career_tips' ? 'selected' : '' }}>💼 Career Tips</option>
+                    <option value="artikel" {{ request('category') == 'artikel' ? 'selected' : '' }}>📝 Artikel</option>
+                </select>
+                
+                <!-- Filter Status -->
+                <select name="status" onchange="this.form.submit()" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-teal-500 focus:border-teal-500">
+                    <option value="">Semua Status</option>
+                    <option value="1" {{ request('status') == '1' ? 'selected' : '' }}>Published</option>
+                    <option value="0" {{ request('status') == '0' ? 'selected' : '' }}>Draft</option>
+                </select>
+                
+                @if(request('search') || request('category') || request('status'))
+                <a href="{{ route('admin.news.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg flex items-center justify-center transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </a>
+                @endif
+                
+                <!-- Tombol Tambah -->
+                <a href="{{ route('admin.news.create') }}" 
+                   class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg flex items-center justify-center gap-2 whitespace-nowrap">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    Tambah
+                </a>
+            </form>
         </div>
     </div>
 

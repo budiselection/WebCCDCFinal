@@ -169,7 +169,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 })->name('events.export.attendance');
 
           /**Cek route dosen */
-    Route::get('/dosen', [AssessorController::class, 'dosenIndex'])->name('dosen.index');
+    Route::get('/dosen', [AssessorController::class, 'index'])->name('dosen.index');
     Route::get('/dosen/tambah', [AssessorController::class, 'createDosen'])->name('dosen.create');
     Route::post('/dosen/tambah', [AssessorController::class, 'storeDosen'])->name('dosen.store');
     Route::get('/dosen/{id}/edit', [AssessorController::class, 'editDosen'])->name('dosen.edit');
