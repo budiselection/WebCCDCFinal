@@ -13,11 +13,32 @@ class EventController extends Controller
     /**
      * List events for admin
      */
-    public function index()
+    public function index(Request $request)
     {
-        $events = MiniBootcampEvent::withCount('registrations')
-            ->orderBy('event_id', 'DESC')
-            ->get();
+        $query = MiniBootcampEvent::query();
+        
+        // Filter pencarian
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('judul', 'like', "%{$search}%")
+                  ->orWhere('lokasi', 'like', "%{$search}%")
+                  ->orWhere('deskripsi', 'like', "%{$search}%");
+            });
+        }
+        
+        // Filter status published
+        if ($request->filled('status')) {
+            $query->where('is_published', $request->status);
+        }
+        
+        // Filter online/offline
+        if ($request->filled('type')) {
+            $query->where('is_online', $request->type);
+        }
+        
+        $events = $query->withCount('registrations')->orderBy('event_id', 'DESC')->paginate(10)->withQueryString();
+        
         return view('Admin.Event.index', compact('events'));
     }
     

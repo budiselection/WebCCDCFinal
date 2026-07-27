@@ -93,26 +93,47 @@
         
         <div class="flex flex-col md:flex-row gap-3">
             <!-- Search Box -->
-            <div class="relative">
-                <input type="text" 
-                       placeholder="Cari lowongan..." 
-                       class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-teal-500 focus:border-teal-500 w-full md:w-64">
-                <svg class="w-5 h-5 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                </svg>
-            </div>
-            
-            <!-- Filter Status -->
-            <select class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-teal-500 focus:border-teal-500">
-                <option value="">Semua Status</option>
-                <option value="0">Draft</option>
-                <option value="1">Published</option>
-                <option value="2">Closed</option>
-            </select>
+            <form method="GET" action="{{ route('admin.jobs.index') }}" class="flex flex-col md:flex-row gap-3 w-full">
+                <div class="relative flex-grow">
+                    <input type="text" 
+                           name="search"
+                           value="{{ request('search') }}"
+                           placeholder="Cari lowongan..." 
+                           class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-teal-500 focus:border-teal-500 w-full">
+                    <svg class="w-5 h-5 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                
+                <!-- Filter Status -->
+                <select name="status" onchange="this.form.submit()" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-teal-500 focus:border-teal-500">
+                    <option value="">Semua Status</option>
+                    <option value="0" {{ request('status') == '0' ? 'selected' : '' }}>Draft</option>
+                    <option value="1" {{ request('status') == '1' ? 'selected' : '' }}>Published</option>
+                    <option value="2" {{ request('status') == '2' ? 'selected' : '' }}>Closed</option>
+                </select>
+                
+                <!-- Filter Tipe -->
+                <select name="tipe" onchange="this.form.submit()" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-teal-500 focus:border-teal-500">
+                    <option value="">Semua Tipe</option>
+                    <option value="full-time" {{ request('tipe') == 'full-time' ? 'selected' : '' }}>Full Time</option>
+                    <option value="part-time" {{ request('tipe') == 'part-time' ? 'selected' : '' }}>Part Time</option>
+                    <option value="internship" {{ request('tipe') == 'internship' ? 'selected' : '' }}>Internship</option>
+                    <option value="freelance" {{ request('tipe') == 'freelance' ? 'selected' : '' }}>Freelance</option>
+                </select>
+                
+                @if(request('search') || request('status') || request('tipe'))
+                <a href="{{ route('admin.jobs.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg flex items-center justify-center transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </a>
+                @endif
+            </form>
             
             <!-- Tombol Tambah -->
             <a href="{{ route('admin.jobs.create') }}" 
-               class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg flex items-center justify-center transition-colors">
+               class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg flex items-center justify-center transition-colors whitespace-nowrap">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                 </svg>

@@ -11,10 +11,33 @@ use Illuminate\Support\Facades\Auth;
 class NewsController extends Controller
 {
     // Menampilkan semua berita
-    public function index()
+    public function index(Request $request)
     {
-        $news = News::latest()->paginate(10); // ← paginate() bukan get()
-    return view('Admin.News.index', compact('news'));
+        $query = News::query();
+        
+        // Filter pencarian
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                  ->orWhere('category', 'like', "%{$search}%")
+                  ->orWhere('content', 'like', "%{$search}%");
+            });
+        }
+        
+        // Filter kategori
+        if ($request->filled('category')) {
+            $query->where('category', $request->category);
+        }
+        
+        // Filter status published
+        if ($request->filled('status')) {
+            $query->where('is_published', $request->status);
+        }
+        
+        $news = $query->latest()->paginate(10)->withQueryString();
+        
+        return view('Admin.News.index', compact('news'));
     }
 
     // Menampilkan form tambah

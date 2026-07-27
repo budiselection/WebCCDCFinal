@@ -15,9 +15,37 @@ use Carbon\Carbon;
 
 class JobController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-       $jobs = JobVacancy::withCount('applications')->latest()->paginate(15);
+        $query = JobVacancy::query();
+        
+        // Filter pencarian
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('judul', 'like', "%{$search}%")
+                  ->orWhere('company_name', 'like', "%{$search}%")
+                  ->orWhere('lokasi', 'like', "%{$search}%");
+            });
+        }
+        
+        // Filter status
+        if ($request->filled('status')) {
+            $query->where('is_published', $request->status);
+        }
+        
+        // Filter tipe
+        if ($request->filled('tipe')) {
+            $query->where('tipe', $request->tipe);
+        }
+        
+        // Filter jurusan
+        if ($request->filled('jurusan')) {
+            $query->where('jurusan', 'like', "%{$request->jurusan}%");
+        }
+        
+        $jobs = $query->withCount('applications')->latest()->paginate(15)->withQueryString();
+        
         return view('Admin.Jobs.index', compact('jobs'));
     }
 

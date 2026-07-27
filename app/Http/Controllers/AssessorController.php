@@ -8,9 +8,20 @@ use Illuminate\Http\Request;
 class AssessorController extends Controller
 {
     // =============== DOSEN ===============
-    public function dosenIndex()
+    public function index(Request $request)
     {
-        $dosen = Assessor::dosen()->latest()->paginate(10);
+        $query = Assessor::dosen();
+        
+        // Filter pencarian
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('nama', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+        
+        $dosen = $query->latest()->paginate(10)->withQueryString();
         return view('Admin.Assessment.Assessors.Dosen.index', compact('dosen'));
     }
 
@@ -81,9 +92,20 @@ class AssessorController extends Controller
     }
 
     // =============== MENTOR ===============
-    public function mentorIndex()
+    public function mentorIndex(Request $request)
     {
-        $mentor = Assessor::mentor()->latest()->paginate(10);
+        $query = Assessor::mentor();
+        
+        // Filter pencarian
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('nama', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+        
+        $mentor = $query->latest()->paginate(10)->withQueryString();
         return view('Admin.Assessment.Assessors.Mentor.index', compact('mentor'));
     }
 

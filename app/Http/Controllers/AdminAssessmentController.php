@@ -16,11 +16,33 @@ class AdminAssessmentController extends Controller
      /**
      * List semua assessments untuk admin
      */
-    public function index()
+    public function index(Request $request)
     {
-        $assessments = Assessment::with(['user', 'assessmentAssessors.assessor'])
-            ->latest()
-            ->paginate(10);
+        $query = Assessment::with(['user', 'assessmentAssessors.assessor']);
+        
+        // Filter pencarian
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->whereHas('user', function($u) use ($search) {
+                    $u->where('name', 'like', "%{$search}%")
+                      ->orWhere('email', 'like', "%{$search}%");
+                })
+                ->orWhere('title', 'like', "%{$search}%");
+            });
+        }
+        
+        // Filter status
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        
+        // Filter tipe
+        if ($request->filled('tipe')) {
+            $query->where('tipe', $request->tipe);
+        }
+        
+        $assessments = $query->latest()->paginate(10)->withQueryString();
 
         return view('Admin.Assessment.index', compact('assessments'));
     }
