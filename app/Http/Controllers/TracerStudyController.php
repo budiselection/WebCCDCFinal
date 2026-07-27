@@ -393,4 +393,24 @@ class TracerStudyController extends Controller
     
     return view('User.Tracer.form', compact('section', 'setting', 'now', 'open'));
     }
+
+    /**
+     * Tampilkan halaman tracer untuk publik (tanpa login).
+     */
+    public function publicView()
+    {
+        // Ambil data setting tracer
+        $setting = TracerSetting::first();
+        $now = now();
+        
+        // Cek apakah tracer sedang dibuka
+        $open = $setting && $setting->is_open && $now->between($setting->open_at, $setting->close_at);
+        
+        // Ambil section untuk keperluan lain (jika diperlukan)
+        $section = TracerQuestion::where('section')
+            ->orderBy('code')
+            ->get();
+        
+        return view('User.Tracer.form', compact('section', 'setting', 'now', 'open'));
+    }
 }

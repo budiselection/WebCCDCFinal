@@ -40,6 +40,7 @@ Route::prefix('')->name('user.')->group(function () {
     Route::get('/career', [HomeController::class, 'Career'])->name('career.index');
     Route::get('/events', [HomeController::class, 'showEvents'])->name('events.index');
     Route::get('/tracer-study', [TracerStudyController::class, 'view'])->name('tracer.index');
+    Route::get('/tracer-study-public', [TracerStudyController::class, 'publicView'])->name('tracer.public');
     Route::get('/about-me', [InformationController::class, 'indexAbout'])->name('about.me');
     Route::get('/api/about-me', [InformationController::class, 'getAboutMeData']);
     Route::get('/partners', [InformationController::class, 'userPartner'])->name('partners.indexUser');
@@ -286,6 +287,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         
 Route::get('/', [HomeController::class,'index'])->name('home');
+Route::get('/talent-incubator', [TalentIncubatorController::class,'publicIndex'])->name('talent.public');
 Route::get('/2', [TalentIncubatorController::class,'index'])->name('talent.index');
 
 Route::get('/ihi', function () {
