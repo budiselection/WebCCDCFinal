@@ -1352,7 +1352,7 @@
         {{-- SECTION F ------------------------------------------------------- --}}
         @elseif($section === 'F')
         <section class="bg-white shadow-md rounded-xl p-6 mb-6">
-            <h2 class="text-xl font-semibold text-teal-700 mb-6 border-b pb-3">F. KUESIONER TAMBAHAN</h2>
+            <h2 class="text-xl font-semibold text-teal-700 mb-6 border-b pb-3">F. KRITIK DAN SARAN</h2>
             
             <div class="space-y-6">
                 @foreach($questions as $question)
@@ -1362,7 +1362,7 @@
                             @if($question->is_required) <span class="text-red-500">*</span> @endif
                         </label>
                         @if($question->code === 'F1')
-    {{-- Textarea untuk F1 --}}
+    {{-- Textarea untuk F1 - Kritik dan Saran --}}
     <div class="relative">
         <textarea name="question_{{ $question->question_id }}" 
                   id="textarea-{{ $question->question_id }}"
@@ -1376,7 +1376,7 @@
                   @input="charCount = $el.value.length"
                   rows="4"
                   class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition resize-none"
-                  placeholder="Tulis jawaban Anda di sini..."
+                  placeholder="Tulis kritik dan saran Anda di sini..."
                   @required($question->is_required)>{{ old('question_'.$question->question_id, $existingAnswers[$question->question_id]->answer_text ?? '') }}</textarea>
         
         <div class="absolute bottom-2 right-2 text-xs text-gray-400 bg-white px-2 py-1 rounded">
